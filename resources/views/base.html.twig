@@ -4,6 +4,54 @@
         <meta charset="utf-8">
         <title>UNIFIN servis {% block title %}{% endblock %}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script>
+        (function () {
+            const storageKey = 'unifin_bs_theme';
+            const root = document.documentElement;
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    root.setAttribute('data-bs-theme', 'dark');
+                } else {
+                    root.removeAttribute('data-bs-theme');
+                    theme = 'light';
+                }
+                try {
+                    localStorage.setItem(storageKey, theme);
+                } catch (e) {}
+                updateThemeLabels(theme);
+            }
+
+            function updateThemeLabels(theme) {
+                const labelEl = document.getElementById('themeModeLabel');
+                if (!labelEl) return;
+                labelEl.textContent = theme === 'dark'
+                    ? labelEl.dataset.lightLabel
+                    : labelEl.dataset.darkLabel;
+            }
+
+            let savedTheme = 'light';
+            try {
+                savedTheme = localStorage.getItem(storageKey) || 'light';
+            } catch (e) {}
+
+            if (savedTheme === 'dark') {
+                root.setAttribute('data-bs-theme', 'dark');
+            } else {
+                root.removeAttribute('data-bs-theme');
+            }
+
+            window.toggleColorTheme = function (e) {
+                if (e) e.preventDefault();
+                const isDark = root.getAttribute('data-bs-theme') === 'dark';
+                applyTheme(isDark ? 'light' : 'dark');
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                updateThemeLabels(root.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light');
+            });
+        })();
+        </script>        
         {{ vite(['resources/sass/app.scss', 'resources/js/app.js'])|raw }}
         {% block extrahead %}{% endblock %}
     </head>
@@ -17,9 +65,9 @@
             </div>
         </main>
 
-        <footer id="footer" class="mt-5 py-3 bg-light border-top">
+        <footer id="footer" class="mt-5 py-3 bg-body-tertiary border-top">
             <div class="container-fluid">
-                <p class="mb-0 text-muted small">2016, UNIFIN spol. s r.o.. Roman Hajnala, 0903 162 138.</p>
+                <p class="mb-0 text-muted small text-center">(C) 2016-{{ "now"|date("Y") }} UNIFIN, spol. s r. o.</p>
             </div>
         </footer>
 

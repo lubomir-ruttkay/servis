@@ -15,10 +15,11 @@ use App\Http\Controllers\DeviceController;
 
 use Illuminate\Support\Facades\Route;
 
+Route::get('/navod', [CoreController::class, 'manual'])->name('manual');
+
 Route::middleware('guest')->group(function () {
     Route::get('/prihlasenie', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/prihlasenie', [AuthController::class, 'login'])->name('login.post');
-    Route::get('/navod', [CoreController::class, 'manual'])->name('manual');
 });
 
 Route::middleware('auth')->group(function () {
@@ -29,8 +30,8 @@ Route::middleware('auth')->group(function () {
     // RVO overenia
     Route::get('/rvo/overenie', [RvoCheckController::class, 'show'])->name('rvo_check');
     Route::post('/rvo/overenie', [RvoCheckController::class, 'store'])->name('rvo_check.store');
-    Route::get('/rvo/zamestnanci', fn () => 'Overenia zamestnancov - v príprave')->name('bash_rvo_checks_list');
-    Route::get('/rvo/technici', fn () => 'Overenia technikov - v príprave')->name('service_bash_rvo_checks_list');
+    //Route::get('/rvo/zamestnanci', fn () => 'Overenia zamestnancov - v príprave')->name('bash_rvo_checks_list');
+    //Route::get('/rvo/technici', fn () => 'Overenia technikov - v príprave')->name('service_bash_rvo_checks_list');
     Route::get('/rvo/statistika', [RvoStatsController::class, 'index'])->name('rvo_check_stats');
     Route::get('/rvo/overenia-podla-prevadzky', [RvoStatsController::class, 'byLocationList'])->name('rvo_check_loc_list');
     Route::get('/rvo/overenia-podla-prevadzky/{id}', [RvoStatsController::class, 'byLocationDetail'])->name('rvo_check_loc_stats');
@@ -42,7 +43,6 @@ Route::middleware('auth')->group(function () {
         ->name('locations_list');
     Route::get('/prevadzky/detail-prevadzky/{id}', [LocationController::class, 'detail'])->name('detail_location');
     Route::get('/prevadzky/detail-modal/{id}', [LocationController::class, 'detailModal'])->name('detail_location_modal');
-    //Route::get('/prevadzky/upravit/{id}', fn ($id) => "Upraviť prevádzku ($id) - v príprave")->name('edit_location');
     Route::get('/prevadzky/upravit-prevadzku/{id}', [LocationController::class, 'edit'])->name('edit_location');
     Route::post('/prevadzky/upravit-prevadzku/{id}', [LocationController::class, 'update'])->name('edit_location.update');
 
@@ -87,15 +87,15 @@ Route::middleware('auth')->group(function () {
 
     // Mapy a monitoring
     Route::get('/mapa/{id}', fn ($id) => "Mapa ($id) - v príprave")->name('show_map');
-    Route::get('/monitoring/online', fn () => 'Kontrola online - v príprave')->name('online_list');
-    Route::get('/monitoring/offline-mapa', fn () => 'Offline mapa - v príprave')->name('offline_map');
+    //Route::get('/monitoring/online', fn () => 'Kontrola online - v príprave')->name('online_list');
+    //Route::get('/monitoring/offline-mapa', fn () => 'Offline mapa - v príprave')->name('offline_map');
 
     Route::get('/monitoring/online-nxcs-monitor', fn () => 'Kontrola online nxcs monitoring - v príprave')->name('online_nxcs_monitor');
 
     // Exporty, dokumenty, návod a vyhľadávanie
-    Route::get('/export/nxcs-prevadzky', fn () => 'Export NXCS - v príprave')->name('nxcs_loc_rep');
-    Route::get('/export/nase-prevadzky', fn () => 'Export naše prevádzky - v príprave')->name('our_loc_rep');
-    Route::get('/export/hotline', fn () => 'Export hotline - v príprave')->name('hotline_export');
+    Route::get('/export/nxcs-prevadzky', [ReportController::class, 'nxcsLocations'])->name('nxcs_loc_rep');
+    Route::get('/export/nase-prevadzky', [ReportController::class, 'ourLocations'])->name('our_loc_rep');
+    Route::match(['get', 'post'], '/export/hotline', [ReportController::class, 'serviceExport'])->name('hotline_export');
     Route::get('/dokumenty', [CoreController::class, 'sharedDocs'])->name('shared_docs_list');
     Route::match(['get', 'post'], '/hladat', [SearchController::class, 'index'])->name('search');
 

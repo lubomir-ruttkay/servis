@@ -1,0 +1,91 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Export servisnych zasahov') }}{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-4">
+    <h1 class="h2 mb-0">{{ trans('Export servisnych zasahov') }}</h1>
+</div>
+
+{% if errors_custom is not empty %}
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            {% for err in errors_custom %}
+                <li>{{ err }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<form method="post" action="{{ route('hotline_export') }}" class="row g-3 mb-4">
+    {{ csrf_field() }}
+
+    <div class="col-md-3">
+        <label for="date_from" class="form-label">{{ trans('Datum od') }}</label>
+        <input type="date" id="date_from" name="date_from" class="form-control" value="{{ date_from }}" required>
+    </div>
+
+    <div class="col-md-3">
+        <label for="date_to" class="form-label">{{ trans('Datum do') }}</label>
+        <input type="date" id="date_to" name="date_to" class="form-control" value="{{ date_to }}" required>
+    </div>
+
+    <div class="col-md-4">
+        <label for="group" class="form-label">{{ trans('Skupina') }}</label>
+        <select id="group" name="group" class="form-select" required>
+            <option value="">{{ trans('-- Vyberte skupinu --') }}</option>
+            {% for grp in groups %}
+                <option value="{{ grp.id }}" {% if selected_group == grp.id %}selected{% endif %}>
+                    {{ grp.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">
+            <i class="fa fa-search"></i> {{ trans('Vygenerovat') }}
+        </button>
+    </div>
+</form>
+
+{% if services is defined and services is not empty %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle w-100">
+            <thead>
+                <tr>
+                    <th>{{ trans('Vytvorene') }}</th>
+                    <th>{{ trans('Den') }}</th>
+                    <th>{{ trans('Prevadzka') }}</th>
+                    <th>{{ trans('Zariadenie') }}</th>
+                    <th>{{ trans('Vytvoril') }}</th>
+                    <th>{{ trans('Riesitel') }}</th>
+                    <th style="width: 400px;">{{ trans('Poznamka') }}</th>
+                    <th>{{ trans('Trvanie') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in services %}
+                    {% set rowClass = '' %}
+                    {% if service.weekday == 'sobota' or service.weekday == 'nedela' %}
+                        {% set rowClass = 'table-danger' %}
+                    {% elseif service.hotline %}
+                        {% set rowClass = 'table-warning' %}
+                    {% endif %}
+
+                    <tr class="{{ rowClass }}">
+                        <td>{{ service.created }}</td>
+                        <td>{{ service.weekday }}</td>
+                        <td>{{ service.location }}</td>
+                        <td>{{ service.device }}</td>
+                        <td>{{ service.creator }}</td>
+                        <td>{{ service.user }}</td>
+                        <td>{{ service.note }}</td>
+                        <td>{{ service.duration }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}
