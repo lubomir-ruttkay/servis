@@ -1,0 +1,252 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Servis UNIFIN') }} - {{ trans('Vytvorit servisny list:') }}{% endblock %}
+
+{% block extrahead %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-4 mt-3">
+    <h1>{{ trans('Vytvorit servisny list:') }} <small class="text-muted fs-5">#{{ service.id }} – {{ service.devices_device }}</small></h1>
+</div>
+
+{% if errors.any() %}
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            {% for error in errors.all() %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<form action="{{ route('create_sd.store', {id: service.id}) }}{% if next_url %}?next_url={{ next_url|url_encode }}{% endif %}" method="post">
+    {{ csrf_field() }}
+
+    <div class="card border-info mb-4">
+        <div class="card-header bg-info text-white">
+            <strong>{{ trans('Zakladne udaje') }}</strong>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="id_date" class="form-label">{{ trans('Datum') }} (dd.mm.YYYY)</label>
+                        <input type="text" id="id_date" name="date" value="{{ old('date', default_date) }}" placeholder="dd.mm.YYYY" class="form-control sd-datepicker">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_loc_code" class="form-label">{{ trans('Kod prevadzky') }}</label>
+                        <input type="text" id="id_loc_code" name="loc_code" value="{{ old('loc_code', default_loc_code) }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_city" class="form-label">{{ trans('Mesto') }}</label>
+                        <input type="text" id="id_city" name="city" value="{{ old('city', default_city) }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_operator" class="form-label">{{ trans('Operator') }}</label>
+                        <input type="text" id="id_operator" name="operator" value="{{ old('operator', 'UNIFIN') }}" class="form-control">
+                        <div class="form-text">UNIFIN / EWS / CBG</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_km" class="form-label">{{ trans('Km') }}</label>
+                        <input type="number" id="id_km" name="km" value="{{ old('km') }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_hour" class="form-label">{{ trans('Hodiny') }}</label>
+                        <input type="number" id="id_hour" name="hour" value="{{ old('hour', 0) }}" class="form-control">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">{{ trans('Servisy na prevadzke') }}</label>
+                    {% set checkedServices = old('services', selected_service_ids) %}
+                    <div class="border rounded p-2" style="max-height: 360px; overflow-y: auto;">
+                        {% for srv in location_services %}
+                            <div class="form-check mb-1">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="services[]"
+                                       value="{{ srv.id }}"
+                                       id="srv_{{ srv.id }}"
+                                       {% if srv.id in checkedServices %}checked{% endif %}>
+                                <label class="form-check-label" for="srv_{{ srv.id }}">
+                                    #{{ srv.id }} – {{ srv.created|date('d.m.Y H:i') }} – {{ srv.devices_device }} ({{ srv.note|slice(0, 60) }})
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-info mb-4">
+        <div class="card-header bg-info text-white">
+            <strong>{{ trans('Udaje o klientovi') }}</strong>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="id_client_name" class="form-label">{{ trans('Klient') }}</label>
+                        <input type="text" id="id_client_name" name="client_name" value="{{ old('client_name', 'UNIFIN') }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_client_date" class="form-label">{{ trans('Datum klienta') }} (dd.mm.YYYY)</label>
+                        <input type="text" id="id_client_date" name="client_date" value="{{ old('client_date', default_date) }}" placeholder="dd.mm.YYYY" class="form-control sd-datepicker">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_claims" class="form-label">{{ trans('Reklamacie') }}</label>
+                        <textarea id="id_claims" name="claims" rows="2" class="form-control">{{ old('claims') }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_warranty_list" class="form-label">{{ trans('Zarucny list') }}</label>
+                        <textarea id="id_warranty_list" name="warranty_list" rows="2" class="form-control">{{ old('warranty_list') }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% macro counter_input(field_name, label_text) %}
+        <div class="mb-2">
+            <label for="id_{{ field_name }}" class="form-label mb-1">{{ trans(label_text) }}</label>
+            <input type="number"
+                id="id_{{ field_name }}"
+                name="{{ field_name }}"
+                value="{{ old(field_name, 0) }}"
+                class="form-control form-control-sm">
+        </div>
+    {% endmacro %}
+
+    {% import _self as forms_macro %}
+
+    <div class="card border-info mb-4">
+        <div class="card-header bg-info text-white">
+            <strong>{{ trans('Pocitadla El. / Mech.') }}</strong>
+        </div>
+        <div class="card-body">
+            {# Základné viditeľné riadky (IN/OUT a Pozícia 1/2) #}
+            <div class="row">
+                <div class="col-md-3">
+                    {{ forms_macro.counter_input('p1010', 'IN') }}
+                    {{ forms_macro.counter_input('p1011', 'OUT') }}
+                </div>
+                <div class="col-md-3">
+                    {{ forms_macro.counter_input('p1010a', 'IN potom') }}
+                    {{ forms_macro.counter_input('p1011a', 'OUT potom') }}
+                </div>
+                <div class="col-md-3">
+                    {{ forms_macro.counter_input('p1', 'Pozicia 1') }}
+                    {{ forms_macro.counter_input('p2', 'Pozicia 2') }}
+                </div>
+                <div class="col-md-3">
+                    {{ forms_macro.counter_input('p1a', 'Pozicia 1 potom') }}
+                    {{ forms_macro.counter_input('p2a', 'Pozicia 2 potom') }}
+                </div>
+            </div>
+
+            <div class="mt-2 mb-3">
+                <button type="button" id="show" class="btn btn-link p-0 text-decoration-none">
+                    <i class="fa fa-expand" aria-hidden="true"></i> {{ trans('Zobrazit vsetky pocitadla') }}
+                </button>
+                <button type="button" id="close" class="btn btn-link p-0 text-decoration-none d-none">
+                    <i class="fa fa-compress" aria-hidden="true"></i> {{ trans('Schovat pocitadla') }}
+                </button>
+            </div>
+
+            {# Rozbaliteľná časť so zvyšnými počítadlami #}
+            <div id="counters" class="row d-none">
+                <div class="col-md-3">
+                    {{ forms_macro.counter_input('p1020', 'COINS IN') }}
+                    {{ forms_macro.counter_input('p1021', 'COINS OUT') }}
+                    {{ forms_macro.counter_input('p1040', 'REFILL') }}
+                    {{ forms_macro.counter_input('p1041', 'HANDPAY') }}
+                    {{ forms_macro.counter_input('p1042', 'REMOTE') }}
+                    {{ forms_macro.counter_input('p1050', 'BET') }}
+                    {{ forms_macro.counter_input('p1051', 'WIN') }}
+                    {{ forms_macro.counter_input('p1530', 'BILLS IN') }}
+                </div>
+                <div class="col-md-3">
+                    {{ forms_macro.counter_input('p1020a', 'COINS IN potom') }}
+                    {{ forms_macro.counter_input('p1021a', 'COINS OUT potom') }}
+                    {{ forms_macro.counter_input('p1040a', 'REFILL potom') }}
+                    {{ forms_macro.counter_input('p1041a', 'HANDPAY potom') }}
+                    {{ forms_macro.counter_input('p1042a', 'REMOTE potom') }}
+                    {{ forms_macro.counter_input('p1050a', 'BET potom') }}
+                    {{ forms_macro.counter_input('p1051a', 'WIN potom') }}
+                    {{ forms_macro.counter_input('p1530a', 'BILLS IN potom') }}
+                </div>
+                <div class="col-md-3">
+                    {{ forms_macro.counter_input('p3', 'Pozicia 3') }}
+                    {{ forms_macro.counter_input('p4', 'Pozicia 4') }}
+                    {{ forms_macro.counter_input('p5', 'Pozicia 5') }}
+                    {{ forms_macro.counter_input('p6', 'Pozicia 6') }}
+                    {{ forms_macro.counter_input('p7', 'Pozicia 7') }}
+                    {{ forms_macro.counter_input('p8', 'Pozicia 8') }}
+                </div>
+                <div class="col-md-3">
+                    {{ forms_macro.counter_input('p3a', 'Pozicia 3 potom') }}
+                    {{ forms_macro.counter_input('p4a', 'Pozicia 4 potom') }}
+                    {{ forms_macro.counter_input('p5a', 'Pozicia 5 potom') }}
+                    {{ forms_macro.counter_input('p6a', 'Pozicia 6 potom') }}
+                    {{ forms_macro.counter_input('p7a', 'Pozicia 7 potom') }}
+                    {{ forms_macro.counter_input('p8a', 'Pozicia 8 potom') }}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mb-5">
+        <button type="submit" class="btn btn-success">
+            <i class="fa fa-check"></i> {{ trans('Zapisat') }}
+        </button>
+        {% if next_url %}
+            <a href="{{ next_url }}" class="btn btn-secondary">{{ trans('Naspat') }}</a>
+        {% endif %}
+    </div>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/sk.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.sd-datepicker').forEach(function (el) {
+        if (window.flatpickr) {
+            window.flatpickr(el, {
+                locale: (window.flatpickr.l10ns && window.flatpickr.l10ns.sk) ? window.flatpickr.l10ns.sk : 'default',
+                dateFormat: 'd.m.Y',
+                allowInput: true,
+                disableMobile: true
+            });
+        }
+    });
+
+    const showBtn = document.getElementById('show');
+    const closeBtn = document.getElementById('close');
+    const counters = document.getElementById('counters');
+
+    if (showBtn && closeBtn && counters) {
+        showBtn.addEventListener('click', function () {
+            counters.classList.remove('d-none');
+            closeBtn.classList.remove('d-none');
+            showBtn.classList.add('d-none');
+        });
+
+        closeBtn.addEventListener('click', function () {
+            counters.classList.add('d-none');
+            closeBtn.classList.add('d-none');
+            showBtn.classList.remove('d-none');
+        });
+    }
+});
+</script>
+{% endblock %}

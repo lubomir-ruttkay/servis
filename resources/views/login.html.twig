@@ -1,0 +1,54 @@
+{% extends "base" %}
+
+{% block body %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-4 offset-md-4 mt-4">
+            {% include 'include/messages' %}
+
+            <div class="mb-3">
+                <a class="btn btn-sm btn-primary" href="{{ route('manual') }}">
+                    <i class="fa fa-question-circle-o" aria-hidden="true"></i> {{ trans('Navod') }}
+                </a>
+                <a class="btn btn-sm btn-primary" href="#">
+                    <i class="fa fa-commenting-o" aria-hidden="true"></i> {{ trans('FAQ otazky') }}
+                </a>
+            </div>
+
+            <h3 class="mb-4">{{ trans('Servis UNIFIN') }}</h3>
+
+            <form class="form-signin" role="form" action="{{ route('login.post') }}" method="post">
+                {{ csrf_field() }}
+
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">{{ trans('Používateľské meno') }}</label>
+                    <input type="text"
+                           name="username"
+                           id="id_username"
+                           value="{{ old('username') }}"
+                           class="form-control {% if errors.has('username') %}is-invalid{% endif %}"
+                           required
+                           autofocus>
+                </div>
+
+                <div class="mb-4">
+                    <label for="id_password" class="form-label">{{ trans('Heslo') }}</label>
+                    <input type="password"
+                           name="password"
+                           id="id_password"
+                           class="form-control {% if errors.has('password') %}is-invalid{% endif %}"
+                           required>
+                </div>
+
+                <div class="d-grid">
+                    <button class="btn btn-lg btn-primary" type="submit">{{ trans('Prihlasit') }}</button>
+                </div>
+            </form>
+
+            <p class="mt-5 text-center text-muted" style="font-size: 75%;">
+                Copyright © 2016 www.unifin.sk. Všetky práva vyhradené. Roman Hajnala, 0903 162 138.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

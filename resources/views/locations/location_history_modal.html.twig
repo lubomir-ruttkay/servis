@@ -1,0 +1,57 @@
+<div class="modal-header">
+    <h5 class="modal-title">{{ trans('Detail prevadzky') }} <small class="text-muted">{{ location }}</small></h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+    <table class="table table-sm mb-0">
+        <tr>
+            <td class="w-25"><b>{{ trans('Nazov') }}:</b></td>
+            <td>{{ location.vnt_code }} {{ location.name }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Financny kod') }}:</b></td>
+            <td>{{ location.financial_code }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('ID v Elektrone') }}:</b></td>
+            <td>{{ location.electron_id }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Adresa') }}:</b></td>
+            <td>{{ location.street }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Mesto') }}:</b></td>
+            <td>{{ location.city }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Okres') }}:</b></td>
+            <td>{{ location.locations_region.name ?? '' }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Prevadzkar') }}:</b></td>
+            <td>{{ location.contact }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Linka') }}:</b></td>
+            <td>{{ location.connect }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('IP') }}:</b></td>
+            <td>{{ location.ip }}</td>
+        </tr>
+    </table>
+</div>
+<div class="modal-footer justify-content-between">
+    <div>
+        <a class="btn btn-success btn-sm" href="{{ route('detail_location', {id: location.id}) }}">
+            <i class="fa fa-university"></i> {{ trans('Otvorit') }}
+        </a>
+        {% if user.is_reporter and location.getCssIp() %}
+            <a class="btn btn-warning btn-sm" href="http://{{ location.getCssIp() }}" target="_blank">
+                <i class="fa fa-share-square"></i> {{ trans('Do CCS') }}
+            </a>
+        {% endif %}
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Zavrieť</button>
+</div>

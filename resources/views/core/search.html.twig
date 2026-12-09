@@ -1,0 +1,132 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Vysledok vyhladavania') }}{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-4 mt-3">
+    <h1>{{ trans('Vyhladavam') }}: <small class="text-muted fs-4">{{ result.search }}</small></h1>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-12">
+        <h3 class="mb-3">{{ trans('Prevadzky') }}</h3>
+        {% if result.locations is not empty %}
+            <table id="search_locations" class="table table-striped table-hover table-sm w-100">
+                <thead>
+                    <tr>
+                        <th>{{ trans('VNT kod') }}</th>
+                        <th>{{ trans('Operator') }}</th>
+                        <th>{{ trans('Typ') }}</th>
+                        <th>{{ trans('Nazov') }}</th>
+                        <th>{{ trans('Ulica') }}</th>
+                        <th>{{ trans('Mesto') }}</th>
+                        <th>{{ trans('IP') }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for location in result.locations %}
+                        <tr {% if location.ended %}class="text-danger"{% endif %}>
+                            <td>{{ location.vnt_code }}{% if location.ended %} - ukoncena{% endif %}</td>
+                            <td>{{ location.locations_operator.name ?? '' }}</td>
+                            <td>
+                                {% if location.locations_typelocation.name == 'NXCS' %}
+                                    <span class="badge bg-warning text-dark">{{ location.locations_typelocation.name }}</span>
+                                {% elseif location.locations_typelocation.name == 'NOVOWARE' %}
+                                    <span class="badge bg-primary">{{ location.locations_typelocation.name }}</span>
+                                {% elseif not location.locations_typelocation %}
+                                    <span class="badge bg-secondary">Default</span>
+                                {% else %}
+                                    <span class="badge bg-info text-dark">{{ location.locations_typelocation.name }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ location.name }}</td>
+                            <td>{{ location.street }}</td>
+                            <td>{{ location.city }}</td>
+                            <td>{{ location.ip }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-success btn-sm"
+                                   href="{{ route('detail_location_modal', {id: location.id}) }}"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#myModal">
+                                    <i class="fa fa-search"></i> {{ trans('Podrobnosti') }}
+                                </a>
+                                <a class="btn btn-success btn-sm"
+                                   href="{{ route('detail_location', {id: location.id}) }}">
+                                    <i class="fa fa-university"></i> {{ trans('Na prevadzku') }}
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="text-muted">{{ trans('Nenasli sa ziadne prevadzky') }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h3 class="mb-3">{{ trans('Zariadenia') }}</h3>
+        {% if result.devices is not empty %}
+            <table id="search_devices" class="table table-striped table-hover table-sm w-100">
+                <thead>
+                    <tr>
+                        <th>{{ trans('Kratke cislo') }}</th>
+                        <th>{{ trans('SN') }}</th>
+                        <th>{{ trans('Typ') }}</th>
+                        <th>{{ trans('Kabinet') }}</th>
+                        <th>{{ trans('IP') }}</th>
+                        <th>{{ trans('Prevadzka') }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for device in result.devices %}
+                        <tr {% if device.deleted %}class="text-danger"{% endif %}>
+                            <td>{{ device.short_name }} {% if device.deleted %}- {{ trans('zmazane') }}{% endif %}</td>
+                            <td>{{ device.serial_number }}</td>
+                            <td>{{ device.devices_devicetype }}</td>
+                            <td>{{ device.cabinet }}</td>
+                            <td>{{ device.ip }}</td>
+                            <td>{{ device.locations_location }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-info btn-sm" href="{{ route('device_detail', {id: device.id}) }}">
+                                    <i class="fa fa-search"></i> {{ trans('Podrobnosti') }}
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="text-muted">{{ trans('Nenasli sa ziadne zariadenia') }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const locEl = document.querySelector('#search_locations');
+    if (locEl) {
+        new DataTable(locEl, {
+            pageLength: 25,
+            columnDefs: [
+                { orderable: false, targets: -1 }
+            ]
+        });
+    }
+
+    const devEl = document.querySelector('#search_devices');
+    if (devEl) {
+        new DataTable(devEl, {
+            pageLength: 25,
+            columnDefs: [
+                { orderable: false, targets: -1 }
+            ]
+        });
+    }
+});
+</script>
+{% endblock %}

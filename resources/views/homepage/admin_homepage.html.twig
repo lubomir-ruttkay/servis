@@ -1,0 +1,177 @@
+{% if activeServices is not empty %}
+<div class="border-bottom pb-2 mb-3 mt-3">
+    <h3><i class="fa fa-wrench" aria-hidden="true"></i> {{ trans('Moje aktivne servisy') }}</h3>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <table id="services" class="table table-striped table-hover table-sm w-100">
+            <thead>
+                <tr>
+                    <th>{{ trans('Vytvoreny') }}</th>
+                    <th>{{ trans('Zariadenie') }}</th>
+                    <th>{{ trans('Prevadzka') }}</th>
+                    <th>{{ trans('Kontakt') }}</th>
+                    <th>{{ trans('Status servisu') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in activeServices %}
+                    <tr {% if service.services_servicestatus.name == 'new' %}class="text-danger"{% elseif service.services_servicestatus.name == 'taked' %}class="text-warning"{% endif %}>
+                        <td data-order="{{ service.created|date('Y-m-d H:i:s') }}">{{ service.created|date('d.m.Y H:i') }}</td>
+                        <td>{{ service.devices_device }}</td>
+                        <td>
+                            {% if service.locations_location.locations_operator %}
+                                <span class="badge bg-secondary">{{ service.locations_location.locations_operator.name }}</span>
+                            {% endif %}
+                            {{ service.locations_location }}
+                        </td>
+                        <td>{{ service.contact }}</td>
+                        <td>
+                            {{ service.services_servicestatus.full_name }}
+                            {% if service.assignedUser %}({{ service.assignedUser }}){% endif %}
+                            {% if service.hotline %}<span class="badge bg-danger">HotLine</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#myModal" dhref="{{ route('service_detail_modal', {id: service.id}) }}"><i class="fa fa-search"></i></a>
+                            {% if service.locations_location %}
+                                <a class="btn btn-success btn-sm" href="{{ route('detail_location', {id: service.locations_location.id}) }}"><i class="fa fa-university"></i></a>
+                            {% endif %}
+                            {% if service.hotline %}<span class="badge bg-danger">HotLine</span>{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if endedServices is not empty %}
+<div class="border-bottom pb-2 mb-3 mt-4">
+    <h3><i class="fa fa-wrench" aria-hidden="true"></i> {{ trans('Moje Ukoncene servisy') }}</h3>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <table id="passservices" class="table table-striped table-hover table-sm w-100">
+            <thead>
+                <tr>
+                    <th>{{ trans('Vytvoreny') }}</th>
+                    <th>{{ trans('Zariadenie') }}</th>
+                    <th>{{ trans('Prevadzka') }}</th>
+                    <th>{{ trans('Kontakt') }}</th>
+                    <th>{{ trans('Status servisu') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in endedServices %}
+                    <tr>
+                        <td data-order="{{ service.created|date('Y-m-d H:i:s') }}">{{ service.created|date('d.m.Y H:i') }}</td>
+                        <td>{{ service.devices_device }}</td>
+                        <td>
+                            {% if service.locations_location.locations_operator %}
+                                <span class="badge bg-secondary">{{ service.locations_location.locations_operator.name }}</span>
+                            {% endif %}
+                            {{ service.locations_location }}
+                        </td>
+                        <td>{{ service.contact }}</td>
+                        <td>
+                            {{ service.services_servicestatus.full_name }}
+                            {% if service.assignedUser %}({{ service.assignedUser }}){% endif %}
+                            {% if service.hotline %}<span class="badge bg-danger">HotLine</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#myModal" href="{{ route('service_detail_modal', {id: service.id}) }}"><i class="fa fa-search"></i></a>
+                            {% if service.locations_location %}
+                                <a class="btn btn-success btn-sm" href="{{ route('detail_location', {id: service.locations_location.id}) }}"><i class="fa fa-university"></i></a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if docs is not empty %}
+<div class="border-bottom pb-2 mb-3 mt-4">
+    <h3><i class="fa fa-newspaper-o" aria-hidden="true"></i> {{ trans('Moje servisne listy') }}</h3>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <table id="servicelists" class="table table-striped table-hover table-sm w-100">
+            <thead>
+                <tr>
+                    <th>{{ trans('Vytvoreny') }}</th>
+                    <th>{{ trans('Cislo servisneho listu') }}</th>
+                    <th>{{ trans('Kod prevadzky') }}</th>
+                    <th>{{ trans('Zariadenia servisov') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in docs %}
+                    <tr>
+                        <td data-order="{{ doc.created|date('Y-m-d H:i:s') }}">{{ doc.created|date('d.m.Y H:i') }}</td>
+                        <td>{{ doc.sd_number }}</td>
+                        <td>{{ doc.loc_code }}</td>
+                        <td>
+                            {% for service in doc.services %}
+                                {{ service.devices_device }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-info btn-sm" href="{{ route('export_sd_pdf', {id: doc.id}) }}">
+                                <i class="fa fa-file-pdf-o" aria-hidden="true"></i> {{ trans('Zobrazit servisny list') }}
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const servicesEl = document.querySelector('#services');
+    if (servicesEl) {
+        new DataTable(servicesEl, {
+            paging: false,
+            info: false,
+            order: [],
+            columnDefs: [
+                { orderable: false, targets: -1 }
+            ]
+        });
+    }
+
+    const passServicesEl = document.querySelector('#passservices');
+    if (passServicesEl) {
+        new DataTable(passServicesEl, {
+            pageLength: 10,
+            order: [],
+            columnDefs: [
+                { orderable: false, targets: -1 }
+            ]
+        });
+    }
+
+    const serviceListsEl = document.querySelector('#servicelists');
+    if (serviceListsEl) {
+        new DataTable(serviceListsEl, {
+            pageLength: 10,
+            order: [],
+            columnDefs: [
+                { orderable: false, targets: -1 }
+            ]
+        });
+    }
+});
+</script>

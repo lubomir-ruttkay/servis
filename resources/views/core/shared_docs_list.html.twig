@@ -1,0 +1,53 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Servis UNIFIN') }} - {{ trans('Dokumenty') }}{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-3 mt-3">
+    <h3><i class="fa fa-file" aria-hidden="true"></i> {{ trans('Zoznam zdielanych firemnych dokumentov') }}</h3>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <table id="shared_docs_table" class="table table-striped table-hover table-sm w-100">
+            <thead>
+                <tr>
+                    <th>{{ trans('Pridane') }}</th>
+                    <th>{{ trans('Upravene') }}</th>
+                    <th>{{ trans('Dokument') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in docs %}
+                    {% set fileUrl = doc.doc starts with 'http' ? doc.doc : asset('storage/' ~ doc.doc) %}
+                    <tr>
+                        <td data-order="{{ doc.created|date('Y-m-d H:i:s') }}">{{ doc.created|date('d.m.Y H:i') }}</td>
+                        <td data-order="{{ doc.modified|date('Y-m-d H:i:s') }}">{{ doc.modified|date('d.m.Y H:i') }}</td>
+                        <td>
+                            <a href="{{ fileUrl }}" target="_blank" rel="noopener">
+                                <i class="fa fa-file-o fa-fw"></i> {{ doc.name }}
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3" class="text-muted">{{ trans('Ziadne dokumenty.') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tableEl = document.querySelector('#shared_docs_table');
+    if (tableEl && tableEl.querySelectorAll('tbody tr td[data-order]').length > 0) {
+        new DataTable(tableEl, {
+            pageLength: 25,
+            order: [[0, 'desc']]
+        });
+    }
+});
+</script>
+{% endblock %}

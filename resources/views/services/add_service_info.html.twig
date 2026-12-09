@@ -1,0 +1,83 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Servis UNIFIN') }} - {{ trans('Doplnit udaje') }}{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-4 mt-3">
+    <h1>
+        {{ trans('Uprava servisu') }}
+        <small class="text-muted fs-5">
+            {{ service.created|date('d.m.Y H:i:s') }}, {{ service.devices_device }}
+        </small>
+    </h1>
+    {% if service.note %}
+        <div class="text-muted mt-2" style="white-space: pre-line;">{{ service.note }}</div>
+    {% endif %}
+</div>
+
+{% if errors.any() %}
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            {% for error in errors.all() %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <strong>{{ trans('Doplnit udaje') }}</strong>
+            </div>
+            <div class="card-body">
+                <form action="{{ route('add_service_info.store', {id: service.id}) }}{% if next_url %}?next_url={{ next_url|url_encode }}{% endif %}" method="post">
+                    {{ csrf_field() }}
+
+                    <div class="mb-3">
+                        <label for="id_note" class="form-label">{{ trans('Poznamka') }} *</label>
+                        <textarea id="id_note"
+                                  name="note"
+                                  rows="4"
+                                  class="form-control"
+                                  required>{{ old('note') }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_duration" class="form-label">{{ trans('Dlzka servisu') }} (min)</label>
+                        <input type="number"
+                               id="id_duration"
+                               name="duration"
+                               min="0"
+                               value="{{ old('duration') }}"
+                               class="form-control">
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               value="1"
+                               id="id_hotline"
+                               name="hotline"
+                               {% if old('hotline') %}checked{% endif %}>
+                        <label class="form-check-label" for="id_hotline">
+                            {{ trans('Hotline') }}
+                        </label>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa fa-check"></i> {{ trans('Zapisat') }}
+                        </button>
+                        <a href="{{ next_url ? next_url : route('service_detail', {id: service.id}) }}" class="btn btn-secondary">
+                            {{ trans('Naspat') }}
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

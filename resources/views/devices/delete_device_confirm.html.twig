@@ -1,0 +1,31 @@
+<form action="{{ route('delete_device.destroy', {id: device.id}) }}{% if next_url %}?next_url={{ next_url|url_encode }}{% endif %}" method="post">
+    {{ csrf_field() }}
+
+    <div class="modal-header">
+        <h5 class="modal-title">{{ trans('Potvrdenie zmazania zariadenia') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+
+    <div class="modal-body">
+        <ul class="list-group mb-3">
+            <li class="list-group-item">
+                <strong>{{ trans('Prevadzka') }}:</strong> {{ device.locations_location }}
+            </li>
+            <li class="list-group-item">
+                <strong>{{ trans('Typ zariadenia') }}:</strong> {{ device.devices_devicetype.name ?? '' }}
+            </li>
+            <li class="list-group-item">
+                <strong>{{ trans('Seriove cislo') }}:</strong> {{ device.serial_number }}
+            </li>
+        </ul>
+
+        <p class="mb-0">{{ trans('Ste si isty, ze chces zmazat toto zariadenie') }}?</p>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-danger btn-sm">
+            <i class="fa fa-trash"></i> {{ trans('Potvrdit') }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">{{ trans('Zrusit') }}</button>
+    </div>
+</form>

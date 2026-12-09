@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="sk">
+    <head>
+        <meta charset="utf-8">
+        <title>UNIFIN servis {% block title %}{% endblock %}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        {{ vite(['resources/sass/app.scss', 'resources/js/app.js'])|raw }}
+        {% block extrahead %}{% endblock %}
+    </head>
+    <body class="d-flex flex-column min-vh-100">
+        {% include 'include/menu' %}
+
+        <main class="container-fluid mt-3 flex-grow-1">
+            <div class="row">
+                <div class="col-md-12">
+                    {% include 'include/messages' %}
+                    {% block body %}{% endblock %}
+                </div>
+            </div>
+        </main>
+
+        <footer id="footer" class="mt-5 py-3 bg-light border-top">
+            <div class="container-fluid">
+                <p class="mb-0 text-muted small">2016, UNIFIN spol. s r.o.. Roman Hajnala, 0903 162 138.</p>
+            </div>
+        </footer>
+
+        <!-- Univerzálne modálne okno (náhrada za Bootstrap 3 remote modal) -->
+        <div class="modal fade" id="myModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content" id="myModalContent">
+                    <div class="modal-body text-center p-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Načítavam...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modalEl = document.getElementById('myModal');
+            const modalContentEl = document.getElementById('myModalContent');
+            if (!modalEl || !modalContentEl) return;
+
+            const bsModal = new window.bootstrap.Modal(modalEl);
+
+            document.body.addEventListener('click', function (e) {
+                const trigger = e.target.closest('[data-bs-toggle="modal"][data-bs-target="#myModal"]');
+                if (!trigger) return;
+
+                const url = trigger.getAttribute('href');
+                if (!url || url === '#') return;
+
+                e.preventDefault();
+                modalContentEl.innerHTML = '<div class="modal-body text-center p-4"><div class="spinner-border text-primary" role="status"></div></div>';
+                bsModal.show();
+
+                fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(res => res.text())
+                    .then(html => { modalContentEl.innerHTML = html; })
+                    .catch(() => { modalContentEl.innerHTML = '<div class="modal-body text-danger">Nepodarilo sa načítať obsah.</div>'; });
+            });
+        });
+        </script>
+
+        {% block extrafooter %}{% endblock %}
+    </body>
+</html>

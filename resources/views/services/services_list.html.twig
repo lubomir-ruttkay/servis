@@ -1,0 +1,220 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Zoznam servisov') }}{% endblock %}
+
+{% block extrahead %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.bootstrap5.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
+    <style>
+    .ts-control {padding: 0 10px 0 10px !important;font-size: 13px !important;}
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-3 mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h1>
+        <i class="fa fa-wrench" aria-hidden="true"></i>
+        {% if k_status == 'unfinished' %}
+            {{ trans('Neukoncene servisy') }}
+        {% else %}
+            {{ trans('Zoznam servisov') }}
+        {% endif %}
+    </h1>
+
+    <div class="d-flex gap-2">
+        <a href="{{ route('services_list') }}" class="btn btn-sm {% if not k_status %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            {{ trans('Vsetky') }}
+        </a>
+        <a href="{{ route('services_list', {status: 'unfinished'}) }}" class="btn btn-sm {% if k_status == 'unfinished' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+            {{ trans('Neukoncene servisy') }}
+        </a>
+    </div>
+</div>
+
+<!-- Rýchle filtrovanie podľa prevádzky / skupiny / zariadenia -->
+<form method="get" action="{{ route('services_list') }}" class="row g-2 mb-4 bg-light p-3 border rounded">
+    {% if k_status %}
+        <input type="hidden" name="status" value="{{ k_status }}">
+    {% endif %}
+
+   <div class="col-md-2">
+        <label for="filter_operator" class="form-label form-label-sm mb-1">{{ trans('Operator') }}</label>
+        <select id="filter_operator" name="operator" class="form-select form-select-sm">
+            <option value="">-- {{ trans('Vsetci operatori') }} --</option>
+            {% for op in operators %}
+                <option value="{{ op.id }}" {% if k_operator == op.id %}selected{% endif %}>
+                    {{ op.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label for="filter_location" class="form-label form-label-sm mb-1">{{ trans('Prevadzka') }}</label>
+        <select id="filter_location" name="location" class="form-select form-select-sm">
+            <option value="">-- {{ trans('Vsetky prevadzky') }} --</option>
+            {% for loc in locations %}
+                <option value="{{ loc.id }}" {% if k_location == loc.id %}selected{% endif %}>
+                    {{ loc.vnt_code }} {{ loc.name }} {{ loc.city }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label for="filter_group" class="form-label form-label-sm mb-1">{{ trans('Skupina') }}</label>
+        <select id="filter_group" name="group" class="form-select form-select-sm">
+            <option value="">-- {{ trans('Vsetky skupiny') }} --</option>
+            <option value="Nezaradene" {% if k_group == 'Nezaradene' %}selected{% endif %}>Nezaradene</option>
+            {% for grp in groups %}
+                <option value="{{ grp.name }}" {% if k_group == grp.name %}selected{% endif %}>
+                    {{ grp.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label for="filter_device" class="form-label form-label-sm mb-1">{{ trans('Zariadenie') }}</label>
+        <select id="filter_devicetype" name="devicetype" class="form-select form-select-sm">
+            <option value="">-- {{ trans('Vsetky typy zariadeni') }} --</option>
+            {% for dev in devicetypes %}
+                <option value="{{ dev.id }}" {% if k_devicetype == dev.id %}selected{% endif %}>
+                    {{ dev.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-1 d-flex align-items-end gap-1">
+        <button type="submit" class="btn btn-sm btn-primary w-100">
+            <i class="fa fa-filter"></i> {{ trans('Filtrovat') }}
+        </button>
+        <a href="{{ route('services_list') }}" class="btn btn-sm btn-outline-secondary" title="Zrušiť filtre">
+            <i class="fa fa-times"></i>
+        </a>
+    </div>
+</form>
+
+<div class="row">
+    <div class="col-md-12">
+        <table id="all_services" class="table table-striped table-hover table-sm w-100">
+            <thead>
+                <tr>
+                    <th>{{ trans('Vytvoreny') }}</th>
+                    <th>{{ trans('Zariadenie') }}</th>
+                    <th>{{ trans('Prevadzka') }}</th>
+                    <th>{{ trans('Kontakt') }}</th>
+                    <th>{{ trans('Poznamka') }}</th>
+                    <th>{{ trans('Status servisu') }}</th>
+                    <th>{{ trans('Skupina') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in services %}
+                    <tr {% if not service.ended and service.services_servicestatus.name == 'new' %}class="text-danger"{% elseif not service.ended and service.services_servicestatus.name == 'taked' %}class="text-warning"{% endif %}>
+                        <td data-order="{{ service.created|date('Y-m-d H:i:s') }}">{{ service.created|date('d.m.Y H:i') }}</td>
+                        <td>{{ service.devices_device }}</td>
+                        <td>
+                            {% if service.locations_location.locations_operator %}
+                                <span class="badge bg-secondary">{{ service.locations_location.locations_operator.name }}</span>
+                            {% endif %}
+                            {{ service.locations_location }}
+                        </td>
+                        <td>{{ service.contact }}</td>
+                        <td>{{ service.note }}</td>
+                        <td>
+                            {{ service.services_servicestatus.full_name }}
+                            {% if service.assignedUser %}({{ service.assignedUser }}){% endif %}
+                            {% if service.hotline %}<span class="badge bg-danger">HotLine</span>{% endif %}
+                        </td>
+                        <td>{{ service.users_group.name ?? 'Nezaradene' }}</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-info btn-sm"
+                               href="{{ route('service_detail_modal', {id: service.id}) }}"
+                               data-bs-toggle="modal"
+                               data-bs-target="#myModal"
+                               title="{{ trans('Podrobnosti') }}">
+                                <i class="fa fa-search"></i>
+                            </a>
+                            {% if service.locations_location %}
+                                <a class="btn btn-success btn-sm"
+                                   href="{{ route('detail_location', {id: service.locations_location.id}) }}"
+                                   title="{{ trans('Na prevadzku') }}">
+                                    <i class="fa fa-university"></i>
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const allServicesEl = document.querySelector('#all_services');
+    if (allServicesEl) {
+        new DataTable(allServicesEl, {
+            pageLength: 50,
+            order: [[0, 'desc']],
+            columnDefs: [
+                { orderable: false, targets: -1 }
+            ]
+        });
+    }
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const el = document.getElementById('filter_location');
+    if (!el || typeof TomSelect === 'undefined') {
+        return;
+    }
+
+    const stripDiacritics = (str) => (str || '')
+        .toString()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+    new TomSelect(el, {
+        allowEmptyOption: true,
+        create: false,
+        maxOptions: 300,
+        placeholder: '-- Všetky prevádzky --',
+        searchField: ['text'],
+        sortField: {
+            field: '$order',
+            direction: 'asc'
+        },
+        score: function (search) {
+            const needle = stripDiacritics(search.trim());
+            if (!needle) {
+                return () => 1;
+            }
+            const tokens = needle.split(/\s+/);
+
+            return function (item) {
+                const haystack = stripDiacritics(item.text);
+                for (const token of tokens) {
+                    if (!haystack.includes(token)) {
+                        return 0;
+                    }
+                }
+                return 1;
+            };
+        },
+        render: {
+            no_results: function () {
+                return '<div class="no-results py-2 px-3 text-muted">Ziadna prevadzka nezodpoveda hladaniu</div>';
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

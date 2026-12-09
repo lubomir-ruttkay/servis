@@ -1,0 +1,61 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Servis UNIFIN') }} - {{ location }}{% endblock %}
+
+{% block extrahead %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-4 mt-3">
+    <h1 class="mb-2"><small class="text-muted fs-4">{{ location }}</small></h1>
+    <a class="btn btn-info btn-sm text-white" href="{{ route('rvo_check_loc_list') }}">
+        <i class="fa fa-table"></i> {{ trans('Naspat na zoznam prevadzok') }}
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fa fa-bar-chart" aria-hidden="true"></i> {{ trans('Statistika RVO kontrol') }} (20 dní)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="bar-chart" class="w-100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const chartCanvas = document.getElementById('bar-chart');
+    if (chartCanvas && window.Chart) {
+        new window.Chart(chartCanvas, {
+            type: 'bar',
+            data: {
+                labels: {{ days|json_encode|raw }},
+                datasets: [
+                    {
+                        label: 'Pocet kontrol RVO ',
+                        backgroundColor: '#8e5ea2',
+                        data: {{ counts|json_encode|raw }}
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

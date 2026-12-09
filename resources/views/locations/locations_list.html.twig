@@ -1,0 +1,81 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Zoznam prevadzok') }}{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-3 mt-3 d-flex justify-content-between align-items-center">
+    <h1>{{ trans('Zoznam prevadzok') }} {% if currentOperator != 'All' %}<small class="text-muted fs-4">({{ currentOperator }})</small>{% endif %}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <table id="locations" class="table table-striped table-hover table-sm w-100">
+            <thead>
+                <tr>
+                    <th>{{ trans('IT kod') }}</th>
+                    <th>{{ trans('Typ') }}</th>
+                    <th>{{ trans('Operator') }}</th>
+                    <th>{{ trans('Financny kod') }}</th>
+                    <th>{{ trans('Nazov prevadzky') }}</th>
+                    <th>{{ trans('Ulica') }}</th>
+                    <th>{{ trans('Mesto') }}</th>
+                    <th>{{ trans('Linka') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for location in locations %}
+                    <tr>
+                        <td>{{ location.vnt_code }}</td>
+                        <td>
+                            {% if location.locations_typelocation.name == 'NXCS' %}
+                                <span class="badge bg-warning text-dark">{{ location.locations_typelocation.name }}</span>
+                            {% elseif location.locations_typelocation.name == 'NOVOWARE' %}
+                                <span class="badge bg-primary">{{ location.locations_typelocation.name }}</span>
+                            {% elseif location.locations_typelocation.name == 'Centrala' %}
+                                <span class="badge bg-danger">{{ location.locations_typelocation.name }}</span>
+                            {% elseif not location.locations_typelocation %}
+                                <span class="badge bg-secondary">Default</span>
+                            {% else %}
+                                <span class="badge bg-info text-dark">{{ location.locations_typelocation.name }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ location.locations_operator.name ?? '' }}</td>
+                        <td>{{ location.financial_code }}</td>
+                        <td>{{ location.name }}</td>
+                        <td>{{ location.street }}</td>
+                        <td>{{ location.city }}</td>
+                        <td>{{ location.connect }}</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-success btn-sm"
+                               href="{{ route('detail_location_modal', {id: location.id}) }}"
+                               data-bs-toggle="modal"
+                               data-bs-target="#myModal">
+                                <i class="fa fa-search"></i> {{ trans('Podrobnosti') }}
+                            </a>
+                            <a class="btn btn-success btn-sm"
+                               href="{{ route('detail_location', {id: location.id}) }}">
+                                <i class="fa fa-university"></i> {{ trans('Na prevadzku') }}
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const locationsEl = document.querySelector('#locations');
+    if (locationsEl) {
+        new DataTable(locationsEl, {
+            pageLength: 50,
+            columnDefs: [
+                { orderable: false, targets: -1 }
+            ]
+        });
+    }
+});
+</script>
+{% endblock %}

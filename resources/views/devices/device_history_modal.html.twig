@@ -1,0 +1,53 @@
+<div class="modal-header">
+    <div>
+        <h5 class="modal-title mb-0">{{ trans('Historia zariadenia') }}</h5>
+        <small class="text-muted">
+            {{ device.devices_devicetype.name ?? '' }} - {{ device.serial_number }}
+            {% if device.short_name %}({{ device.short_name }}){% endif %}
+        </small>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+    <div class="table-responsive">
+        <table class="table table-striped table-sm mb-0">
+            <thead>
+                <tr>
+                    <th>{{ trans('Datum') }}</th>
+                    <th>{{ trans('Akcia') }}</th>
+                    <th>{{ trans('Uzivatel') }}</th>
+                    <th>{{ trans('Poznamka') }}</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in histories %}
+                    {% set u = record.users_user %}
+                    {% set uName = u ? ((u.first_name ~ ' ' ~ u.last_name)|trim ?: (u.name ?? u.username ?? '')) : '' %}
+                    <tr>
+                        <td class="text-nowrap">{{ record.created ? record.created|date('d.m.Y H:i:s') : '' }}</td>
+                        <td>{{ record.action }}</td>
+                        <td>{{ uName }}</td>
+                        <td>
+                            {% if record.note %}
+                                {{ record.note }}
+                            {% elseif record.services_service %}
+                                {{ record.services_service.note }}
+                            {% endif %}
+                        </td>
+                        <td class="text-nowrap small text-muted">{{ record.ip }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-muted text-center">{{ trans('Ziadne zaznamy v historii.') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">{{ trans('Zavriet') }}</button>
+</div>

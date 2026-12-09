@@ -1,0 +1,23 @@
+<div class="modal-header">
+    <h5 class="modal-title">
+        {{ trans('Overenie online stavu') }} {{ device.devices_devicetype.name ?? '' }} - {{ device.serial_number }}
+    </h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+    {% if warning %}
+        <div class="alert alert-warning mb-0" role="alert">{{ warning }}</div>
+    {% else %}
+        <span>{{ trans('zariadenie') }} {{ device.ip }} {{ trans('je') }}</span>
+        {% if ping %}
+            <span class="badge bg-success">{{ trans('ONLINE') }}</span>
+        {% else %}
+            <span class="badge bg-danger">{{ trans('OFFLINE') }}</span>
+        {% endif %}
+    {% endif %}
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">{{ trans('Zavriet') }}</button>
+</div>

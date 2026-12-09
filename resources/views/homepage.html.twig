@@ -1,0 +1,11 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Servis UNIFIN') }}{% endblock %}
+
+{% block body %}
+    {% if user.is_superuser or user.is_staff %}
+        {% include 'homepage/admin_homepage' %}
+    {% else %}
+        {% include 'homepage/user_homepage' %}
+    {% endif %}
+{% endblock %}

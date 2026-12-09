@@ -1,0 +1,177 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Servis UNIFIN') }} - {{ trans('Overenie hraca') }}{% endblock %}
+
+{% block extrahead %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    .rvo-mode-bn {
+        color: #0d6efd;
+    }
+    .rvo-mode-bd {
+        color: #fd7e14;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-3 mt-3">
+    <h2>{{ trans('Overenie hraca') }}</h2>
+    {% if rvo_db_info %}
+        <p class="mb-1"><b>{{ trans('Aktualna RVO databaza: ') }}</b>{{ rvo_db_info.seq_number }}</p>
+        <p class="mb-0"><b>{{ trans('Posledna aktualizacia: ') }}</b>{{ rvo_db_info.modified|date('d.m.Y H:i:s') }}</p>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="btn-group mb-2" role="group" aria-label="Režim overenia">
+            <button type="button" class="btn btn-secondary" id="bn_btn">{{ trans('Overovanie podla rodneho cisla') }}</button>
+            <button type="button" class="btn btn-warning" id="bd_btn">{{ trans('Overovanie podla datumu narodenia') }}</button>
+        </div>
+
+        <h3 class="rvo-mode-bn mt-2 mb-3" id="info_text">{{ trans('Overovanie podla rodneho cisla') }}</h3>
+        <hr>
+
+        <form action="{{ route('rvo_check.store') }}{% if next_url %}?next_url={{ next_url|url_encode }}{% endif %}" method="post">
+            {{ csrf_field() }}
+
+            <div class="mb-3">
+                <label for="id_first_name" class="form-label">{{ trans('Krstne meno') }} *</label>
+                <input type="text"
+                       id="id_first_name"
+                       name="first_name"
+                       value="{{ old('first_name') }}"
+                       class="form-control"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label for="id_last_name" class="form-label">{{ trans('Priezvisko') }} *</label>
+                <input type="text"
+                       id="id_last_name"
+                       name="last_name"
+                       value="{{ old('last_name') }}"
+                       class="form-control"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label for="id_birth_number" class="form-label">{{ trans('Rodne cislo') }}</label>
+                <input type="text"
+                       id="id_birth_number"
+                       name="birth_number"
+                       value="{{ old('birth_number') }}"
+                       class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label for="bd" class="form-label">{{ trans('Datum narodenia') }} (dd.mm.YYYY)</label>
+                <input type="text"
+                       id="bd"
+                       name="birth_date"
+                       value="{{ old('birth_date') }}"
+                       placeholder="dd.mm.YYYY"
+                       pattern="\d{2}\.\d{2}\.\d{4}"
+                       class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label for="id_number" class="form-label">{{ trans('Cislo dokladu') }}</label>
+                <input type="text"
+                       id="id_number"
+                       name="id_number"
+                       value="{{ old('id_number') }}"
+                       class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label for="id_country" class="form-label">{{ trans('Kod krajiny') }}</label>
+                <input type="text"
+                       id="id_country"
+                       name="id_country"
+                       value="{{ old('id_country') }}"
+                       maxlength="3"
+                       class="form-control">
+            </div>
+
+            <hr>
+            <button type="submit" class="btn btn-success">
+                <i class="fa fa-check"></i> {{ trans('Skontrolovat') }}
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/sk.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const bnBtn = document.getElementById('bn_btn');
+    const bdBtn = document.getElementById('bd_btn');
+    const bnInput = document.getElementById('id_birth_number');
+    const bdInput = document.getElementById('bd');
+    const infoText = document.getElementById('info_text');
+    const firstNameInput = document.getElementById('id_first_name');
+
+    let picker = null;
+    if (bdInput && window.flatpickr) {
+        picker = window.flatpickr(bdInput, {
+            locale: (window.flatpickr.l10ns && window.flatpickr.l10ns.sk) ? window.flatpickr.l10ns.sk : 'default',
+            dateFormat: 'd.m.Y',
+            allowInput: true,
+            minDate: '01.01.1900',
+            maxDate: 'today',
+            disableMobile: true
+        });
+    }
+
+    function setBirthNumberMode() {
+        if (bnBtn) bnBtn.className = 'btn btn-secondary';
+        if (bdBtn) bdBtn.className = 'btn btn-warning';
+        if (bnInput) bnInput.disabled = false;
+        if (bdInput) {
+            bdInput.disabled = true;
+            bdInput.disabled = true;
+        }
+        if (picker) {
+            picker.close();
+        }
+        if (infoText) {
+            infoText.textContent = 'Overovanie podľa rodného čísla';
+            infoText.className = 'rvo-mode-bn mt-2 mb-3';
+        }
+        if (firstNameInput) firstNameInput.focus();
+    }
+
+    function setBirthDateMode() {
+        if (bnBtn) bnBtn.className = 'btn btn-primary';
+        if (bdBtn) bdBtn.className = 'btn btn-secondary';
+        if (bnInput) bnInput.disabled = true;
+        if (bdInput) {
+            bdInput.disabled = false;
+            bdInput.disabled = false;
+        }
+        if (infoText) {
+            infoText.textContent = 'Overovanie podľa dátumu narodenia';
+            infoText.className = 'rvo-mode-bd mt-2 mb-3';
+        }
+        if (firstNameInput) firstNameInput.focus();
+    }
+
+    if (bnBtn) bnBtn.addEventListener('click', setBirthNumberMode);
+    if (bdBtn) bdBtn.addEventListener('click', setBirthDateMode);
+
+    // Ak používateľ prišiel späť s validačnou chybou a mal vyplnený dátum narodenia, odomkneme režim dátumu
+    if (bdInput && bdInput.value.trim() !== '' && (!bnInput || bnInput.value.trim() === '')) {
+        setBirthDateMode();
+    } else {
+        setBirthNumberMode();
+    }
+
+    if (firstNameInput) {
+        firstNameInput.focus();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Servis UNIFIN') }} - {{ trans('Upravit prevadzku') }}{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-4 mt-3">
+    <h1>{{ trans('Upravit prevadzku') }} <small class="text-muted fs-5">{{ location }}</small></h1>
+</div>
+
+{% if errors.any() %}
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            {% for error in errors.all() %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<form action="{{ route('edit_location.update', {id: location.id}) }}{% if next_url %}?next_url={{ next_url|url_encode }}{% endif %}" method="post">
+    {{ csrf_field() }}
+
+    <div class="card border-info mb-4">
+        <div class="card-header bg-info text-white">
+            <strong>{{ trans('Systemove udaje') }}</strong>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="mb-3">
+                        <label for="id_location_type" class="form-label">{{ trans('Typ prevadzky') }}</label>
+                        <select id="id_location_type" name="location_type_id" class="form-select">
+                            <option value="">---------</option>
+                            {% set currentTypeId = old('location_type_id', location.location_type_id) %}
+                            {% for lt in location_types %}
+                                <option value="{{ lt.id }}" {% if currentTypeId == lt.id %}selected{% endif %}>{{ lt.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_ip" class="form-label">{{ trans('IP') }}</label>
+                        <input type="text" id="id_ip" name="ip" value="{{ old('ip', location.ip) }}" class="form-control">
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               value="1"
+                               id="id_ended"
+                               name="ended"
+                               {% if old('ended', location.ended) %}checked{% endif %}>
+                        <label class="form-check-label" for="id_ended">
+                            {{ trans('Ukoncena prevadzka') }}
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="mb-3">
+                        <label for="id_vnt_code" class="form-label">{{ trans('VNT kod') }} *</label>
+                        <input type="number" id="id_vnt_code" name="vnt_code" value="{{ old('vnt_code', location.vnt_code) }}" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_financial_code" class="form-label">{{ trans('Financny kod') }}</label>
+                        <input type="text" id="id_financial_code" name="financial_code" value="{{ old('financial_code', location.financial_code) }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_electron_id" class="form-label">{{ trans('ID v Electrone') }} *</label>
+                        <input type="number" id="id_electron_id" name="electron_id" value="{{ old('electron_id', location.electron_id) }}" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_cr_id" class="form-label">{{ trans('ID v centralnom registry') }} *</label>
+                        <input type="number" id="id_cr_id" name="cr_id" value="{{ old('cr_id', location.cr_id) }}" class="form-control" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-info mb-4">
+        <div class="card-header bg-info text-white">
+            <strong>{{ trans('Zakladne udaje') }}</strong>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="mb-3">
+                        <label for="id_name" class="form-label">{{ trans('Nazov') }} *</label>
+                        <input type="text" id="id_name" name="name" value="{{ old('name', location.name) }}" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_street" class="form-label">{{ trans('Ulica') }}</label>
+                        <input type="text" id="id_street" name="street" value="{{ old('street', location.street) }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_city" class="form-label">{{ trans('Mesto') }}</label>
+                        <input type="text" id="id_city" name="city" value="{{ old('city', location.city) }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_region" class="form-label">{{ trans('Okres') }}</label>
+                        <select id="id_region" name="region_id" class="form-select">
+                            <option value="">---------</option>
+                            {% set currentRegionId = old('region_id', location.region_id) %}
+                            {% for reg in regions %}
+                                <option value="{{ reg.id }}" {% if currentRegionId == reg.id %}selected{% endif %}>{{ reg.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="mb-3">
+                        <label for="id_service_zone" class="form-label">{{ trans('Servisny rajon') }}</label>
+                        <select id="id_service_zone" name="service_zone_id" class="form-select">
+                            <option value="">---------</option>
+                            {% set currentZoneId = old('service_zone_id', location.service_zone_id) %}
+                            {% for sz in service_zones %}
+                                <option value="{{ sz.id }}" {% if currentZoneId == sz.id %}selected{% endif %}>{{ sz.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_lat" class="form-label">{{ trans('Latitude') }}</label>
+                        <input type="text" id="id_lat" name="lat" value="{{ old('lat', location.lat) }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_lng" class="form-label">{{ trans('Longtitude') }}</label>
+                        <input type="text" id="id_lng" name="lng" value="{{ old('lng', location.lng) }}" class="form-control">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-info mb-4">
+        <div class="card-header bg-info text-white">
+            <strong>{{ trans('Doplnujuce udaje') }}</strong>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               value="1"
+                               id="id_pos"
+                               name="pos"
+                               {% if old('pos', location.pos) %}checked{% endif %}>
+                        <label class="form-check-label" for="id_pos">
+                            {{ trans('POS terminal') }}
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_contact" class="form-label">{{ trans('Kontakt') }}</label>
+                        <input type="text" id="id_contact" name="contact" value="{{ old('contact', location.contact) }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_opening_hours" class="form-label">{{ trans('otvaracie hodiny') }}</label>
+                        <input type="text" id="id_opening_hours" name="opening_hours" value="{{ old('opening_hours', location.opening_hours) }}" class="form-control">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mb-5">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-save"></i> {{ trans('Ulozit zmeny') }}
+        </button>
+        {% if next_url %}
+            <a href="{{ next_url }}" class="btn btn-secondary">{{ trans('Naspat') }}</a>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

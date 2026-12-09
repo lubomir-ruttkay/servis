@@ -1,0 +1,260 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Detail servisneho zasahu') }}{% endblock %}
+
+{% block extrahead %}
+<style>
+    .autocomplete-wrapper {
+        position: relative;
+    }
+    .autocomplete-suggestions {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        max-height: 220px;
+        overflow-y: auto;
+        background: #fff;
+        border: 1px solid #ced4da;
+        border-top: none;
+        border-radius: 0 0 0.375rem 0.375rem;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    .autocomplete-item {
+        padding: 0.375rem 0.75rem;
+        cursor: pointer;
+    }
+    .autocomplete-item:hover {
+        background-color: #0d6efd;
+        color: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-3 mb-4 mt-3">
+    <h3 class="text-muted mb-1">{{ trans('Detail servisneho zasahu:') }}</h3>
+    <h1 class="mb-3">
+        {% if service.locations_location %}
+            <small class="text-muted fs-5 d-block">{{ service.locations_location }}</small>
+        {% endif %}
+        {{ service.devices_device }}
+    </h1>
+
+    {% if service.locations_location %}
+        <a class="btn btn-info btn-sm" href="{{ route('detail_location', {id: service.locations_location.id}) }}">
+            <i class="fa fa-home"></i> {{ trans('Naspat na prevadzku') }}
+        </a>
+    {% endif %}
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3 mb-md-0">
+        <div class="card border-info h-100">
+            <div class="card-header bg-info text-white">
+                <strong>{{ trans('Informacie') }}</strong>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-bordered table-sm mb-0">
+                    <tr>
+                        <td class="w-40"><b>{{ trans('Vytvoreny') }}:</b></td>
+                        <td>{{ service.created|date('d.m.Y H:i:s') }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>{{ trans('Status') }}:</b></td>
+                        <td>{{ service.services_servicestatus.full_name }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>{{ trans('Autor') }}:</b></td>
+                        <td>{{ service.creator }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>{{ trans('Poznamka') }}:</b></td>
+                        <td>{{ service.note }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>{{ trans('Kontakt') }}:</b></td>
+                        <td>{{ service.contact }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>{{ trans('Aktualny vlastnik servisu') }}:</b></td>
+                        <td>{{ service.assignedUser }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>{{ trans('Dlzka servisu') }}:</b></td>
+                        <td>{{ service.duration }} min</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-info h-100">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <strong>{{ trans('Servisne listy') }}</strong>
+                <a class="text-white text-decoration-none small" href="{{ route('create_sd', {id: service.id}) }}">
+                    <i class="fa fa-plus"></i> {{ trans('Vytvorit servisny list') }}
+                </a>
+            </div>
+            <div class="card-body">
+                {% if service.docs is not empty %}
+                    <ul class="list-unstyled mb-0">
+                        {% for doc in service.docs %}
+                            <li class="mb-1">
+                                <a href="{{ route('export_sd_pdf', {id: doc.id}) }}">
+                                    <i class="fa fa-file-pdf-o text-danger" aria-hidden="true"></i> {{ doc }}
+                                </a>
+                                
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <span class="text-muted">{{ trans('Ziadne servisne listy.') }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-info mb-4">
+    <div class="card-header bg-info text-white">
+        <strong>{{ trans('Nahradne diely') }}</strong>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6 mb-3 mb-md-0">
+                <h5 class="mb-2">{{ trans('Zoznam dielov:') }}</h5>
+                {% if service.services_repairparts is not empty %}
+                    <table class="table table-bordered table-sm mb-0">
+                        <tbody>
+                            {% for part in service.services_repairparts %}
+                                <tr>
+                                    <td>{{ part.name }}</td>
+                                    <td class="text-nowrap">{{ part.ks }} ks</td>
+                                    <td class="text-end">
+                                        <a class="btn btn-danger btn-sm" href="{{ route('delete_repair_part', {partId: part.id}) }}">
+                                            <i class="fa fa-trash"></i> {{ trans('Zmazat') }}
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted mb-0">{{ trans('Niesu ziadne nahradne diely.') }}</p>
+                {% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <h5 class="mb-2">{{ trans('Pridat nahradny diel:') }}</h5>
+                <form action="{{ route('service_detail.add_part', {id: service.id}) }}" method="post" class="row g-2">
+                    {{ csrf_field() }}
+                    <div class="col-sm-8 autocomplete-wrapper">
+                        <label for="part_name" class="form-label form-label-sm mb-1">{{ trans('Nazov dielu') }}</label>
+                        <input id="part_name" name="name" type="text" class="form-control form-control-sm" autocomplete="off" required>
+                        <div id="part_suggestions" class="autocomplete-suggestions d-none"></div>
+                    </div>
+                    <div class="col-sm-4">
+                        <label for="part_ks" class="form-label form-label-sm mb-1">{{ trans('Pocet (ks)') }}</label>
+                        <input id="part_ks" name="ks" type="number" min="1" value="1" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fa fa-plus"></i> {{ trans('Pridat diel') }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-info mb-4">
+    <div class="card-header bg-info text-white">
+        <strong>{{ trans('Historia servisneho zasahu') }}</strong>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-bordered table-striped table-sm mb-0">
+            <thead>
+                <tr>
+                    <th>{{ trans('Datum a cas') }}</th>
+                    <th>{{ trans('Akcia') }}</th>
+                    <th>{{ trans('Uzivatel') }}</th>
+                    <th>IP</th>
+                    <th>{{ trans('Poznamka') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for history in histories %}
+                    <tr>
+                        <td class="text-nowrap">{{ history.created|date('d.m.Y H:i:s') }}</td>
+                        <td>{{ history.action }}</td>
+                        <td>{{ history.users_user }}</td>
+                        <td>{{ history.ip }}</td>
+                        <td>{{ history.note ?? '' }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-muted text-center">{{ trans('Ziadna historia.') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('part_name');
+    const box = document.getElementById('part_suggestions');
+    if (!input || !box) return;
+
+    const endpoint = "{{ route('repair_parts_json') }}";
+    let timer = null;
+
+    function hideBox() {
+        box.classList.add('d-none');
+        box.innerHTML = '';
+    }
+
+    input.addEventListener('input', function () {
+        clearTimeout(timer);
+        const q = input.value.trim();
+
+        timer = setTimeout(() => {
+            fetch(`${endpoint}?q=${encodeURIComponent(q)}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(res => res.json())
+                .then(items => {
+                    if (!Array.isArray(items) || items.length === 0) {
+                        hideBox();
+                        return;
+                    }
+                    box.innerHTML = '';
+                    items.forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'autocomplete-item';
+                        div.textContent = item.name;
+                        div.addEventListener('click', () => {
+                            input.value = item.name;
+                            hideBox();
+                        });
+                        box.appendChild(div);
+                    });
+                    box.classList.remove('d-none');
+                })
+                .catch(() => hideBox());
+        }, 150);
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!input.contains(e.target) && !box.contains(e.target)) {
+            hideBox();
+        }
+    });
+});
+</script>
+{% endblock %}

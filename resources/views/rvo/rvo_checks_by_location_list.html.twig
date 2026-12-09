@@ -1,0 +1,60 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Servis UNIFIN') }} - {{ trans('Pocet RVO kontrol podla prevadzok') }}{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-4 mt-3 d-flex justify-content-between align-items-center">
+    <h3><i class="fa fa-info-circle" aria-hidden="true"></i> {{ trans('Pocet RVO kontrol podla prevadzok') }}</h3>
+    <a class="btn btn-secondary btn-sm" href="{{ route('rvo_check_stats') }}">
+        <i class="fa fa-bar-chart"></i> {{ trans('Statistika overeni') }}
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <strong>{{ trans('Pocet RVO kontrol podla prevadzok') }}</strong>
+            </div>
+            <div class="card-body">
+                <table id="locs_tb" class="table table-striped table-hover table-sm w-100">
+                    <thead>
+                        <tr>
+                            <th>{{ trans('Prevadzka') }}</th>
+                            <th>{{ trans('Pocet kontrol') }}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loc in locations %}
+                            <tr>
+                                <td>{{ loc }}</td>
+                                <td>{{ loc.rvo_rvochecks_count }}</td>
+                                <td class="text-end">
+                                    <a class="btn btn-info btn-sm text-white" href="{{ route('rvo_check_loc_stats', {id: loc.id}) }}">
+                                        <i class="fa fa-search"></i> detail
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tableEl = document.querySelector('#locs_tb');
+    if (tableEl) {
+        new DataTable(tableEl, {
+            pageLength: 50,
+            columnDefs: [
+                { orderable: false, targets: -1 }
+            ]
+        });
+    }
+});
+</script>
+{% endblock %}

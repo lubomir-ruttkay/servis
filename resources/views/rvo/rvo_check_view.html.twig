@@ -1,0 +1,99 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Servis UNIFIN') }}{% endblock %}
+
+{% block head %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const nextBtn = document.getElementById('next_check');
+            if (nextBtn) {
+                nextBtn.focus();
+            }
+        });
+    </script>
+{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-4">
+    <p class="mb-1"><strong>{{ trans('Aktualna RVO databaza: ') }}</strong>{{ rvo_db_info.seq_number ?? '' }}</p>
+    <p class="mb-0"><strong>{{ trans('Posledna aktualizacia: ') }}</strong>{{ rvo_db_info.modified ? rvo_db_info.modified|date('d.m.Y H:i:s') : '' }}</p>
+    <p class="mb-0"><strong>{{ trans('Trvanie kontroly: ') }}</strong>{{ rvo_check_time ?? '0' }} ms</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        {% if check.data %}
+            {% set isAllowed = (check.result == 'False') %}
+            <div class="card {{ isAllowed ? 'border-success' : 'border-danger' }} mb-3">
+                <div class="card-header {{ isAllowed ? 'bg-success text-white' : 'bg-danger text-white' }}">
+                    <h3 class="h5 mb-0">
+                        <i class="fa fa-info-circle" aria-hidden="true"></i>
+                        {% if isAllowed %}
+                            {{ trans('Hrac moze vstupit do herne.') }}
+                        {% else %}
+                            {{ trans('Hrac nemoze vstupit do herne !') }}
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <h3 class="h5">{{ trans('Vysledok RVO kontroly') }}</h3>
+                    <h4 class="h6 text-muted mb-3">
+                        {{ trans('Cas kontroly') }}:
+                        <small>{{ check.created ? check.created|date('d.m.Y H:i:s') : '' }}</small>
+                    </h4>
+
+                    <table class="table mb-0">
+                        <tbody>
+                            <tr>
+                                <td><strong>{{ trans('Krstne meno') }}:</strong></td>
+                                <td>{{ check.first_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>{{ trans('Priezvisko') }}:</strong></td>
+                                <td>{{ check.last_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>{{ trans('Rodne cislo') }}:</strong></td>
+                                <td>{{ check.birth_number }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>{{ trans('Datum narodenia') }}:</strong></td>
+                                <td>
+                                    {% if check.birth_date %}
+                                        {{ check.birth_date|date('d.m.Y') }}
+                                    {% else %}
+                                        {{ trans('Datum nebol zadany') }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>{{ trans('Odpoved') }}:</strong></td>
+                                <td>{{ check.data }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="card border-danger mb-3">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="h5 mb-0">
+                        <i class="fa fa-info-circle" aria-hidden="true"></i>
+                        {{ trans('Overovanie zlyhalo, prosim zopakujte overenie osoby!') }}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <a class="btn btn-danger" href="{{ route('rvo_check') }}">
+                        <i class="fa fa-user"></i> {{ trans('Overenie hraca') }}
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+        <a class="btn btn-info" id="next_check" href="{{ route('rvo_check') }}">
+            <i class="fa fa-user"></i> {{ trans('Overenie dalsieho hraca') }}
+        </a>
+    </div>
+</div>
+{% endblock %}

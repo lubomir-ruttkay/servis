@@ -1,0 +1,131 @@
+<div class="modal-header">
+    <div>
+        <h5 class="modal-title mb-0">{{ trans('Podrobnosti servisu') }}</h5>
+        <small class="text-muted">{{ service.devices_device }} - {{ service.locations_location }}</small>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+    <table class="table table-sm mb-3">
+        <tr>
+            <td class="w-25"><b>{{ trans('Vytvoreny') }}:</b></td>
+            <td>{{ service.created|date('d.m.Y H:i:s') }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Zadavatel') }}:</b></td>
+            <td><i class="fa fa-user fa-fw"></i> {{ service.creator }}</td>
+        </tr>
+        <tr>
+            <td><b>IP:</b></td>
+            <td><i class="fa fa-terminal fa-fw"></i> {{ service.ip }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Status') }}:</b></td>
+            <td>
+                {{ service.services_servicestatus.full_name }}
+                {% if service.assignedUser %}({{ service.assignedUser }}){% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Kontakt') }}:</b></td>
+            <td><i class="fa fa-phone fa-fw"></i> {{ service.contact }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Poznamka') }}:</b></td>
+            <td>{{ service.note }}</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Dlzka servisu') }}:</b></td>
+            <td><i class="fa fa-clock-o fa-fw"></i> {{ service.duration }} min</td>
+        </tr>
+        <tr>
+            <td><b>{{ trans('Historia') }}:</b></td>
+            <td>
+                {% for history in histories %}
+                    <div class="row small">
+                        <div class="col-md-6"><i class="fa fa-calendar fa-fw"></i> {{ history.created|date('d.m.Y H:i') }}</div>
+                        <div class="col-md-6"><i class="fa fa-user fa-fw"></i> {{ history.users_user }}</div>
+                    </div>
+                    <div class="row small mt-1">
+                        <div class="col-md-6"><i class="fa fa-info fa-fw"></i> {{ history.action }}</div>
+                        <div class="col-md-6"><i class="fa fa-terminal fa-fw"></i> {{ history.ip }}</div>
+                    </div>
+                    {% if history.note %}
+                        <div class="row mt-1">
+                            <div class="col-md-12 text-muted small">{{ history.note }}</div>
+                        </div>
+                    {% endif %}
+                    {% if not loop.last %}<hr class="my-2">{% endif %}
+                {% else %}
+                    <span class="text-muted small">-</span>
+                {% endfor %}
+            </td>
+        </tr>
+    </table>
+
+    {% if service.services_repairparts is not empty %}
+        <h6 class="border-bottom pb-1 mt-3">Náhradné diely:</h6>
+        <ul class="mb-3">
+            {% for part in service.services_repairparts %}
+                <li>{{ part.name }} {{ part.ks }}ks</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if service.docs is not empty %}
+        <h6 class="border-bottom pb-1 mt-3">Servisné listy:</h6>
+        <ul class="mb-0">
+            {% for doc in service.docs %}
+                <li>
+                    <a href="{{ route('export_sd_pdf', {id: doc.id}) }}">{{ doc }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+
+<div class="modal-footer justify-content-between flex-wrap gap-1">
+    <div class="d-flex flex-wrap gap-1">
+        {% if user.is_service or user.is_superuser %}
+            {% if not service.services_servicestatus.ended %}
+                {% if service.user_id == user.id and service.services_servicestatus.name == 'taked' %}
+                    <a class="btn btn-sm btn-warning" href="{{ route('leave_service', {id: service.id}) }}?next_url={{ next_url }}">
+                        <i class="fa fa-frown-o" aria-hidden="true"></i> {{ trans('Opustit') }}
+                    </a>
+                {% elseif service.services_servicestatus.name != 'taked' %}
+                    <a class="btn btn-sm btn-warning" href="{{ route('take_service', {id: service.id}) }}{% if next_url %}?next_url={{ next_url|url_encode }}{% endif %}">
+                        <i class="fa fa-hand-pointer-o"></i> {{ trans('Prevziat') }}
+                    </a>
+                {% endif %}
+            {% endif %}
+        {% endif %}
+
+        <a class="btn btn-info btn-sm"
+        href="{{ route('add_service_info', {id: service.id}) }}{% if next_url %}?next_url={{ next_url|url_encode }}{% endif %}">
+            <i class="fa fa-plus"></i> {{ trans('Doplnit udaje') }}
+        </a>
+
+        {% if not service.services_servicestatus.ended %}
+            <a class="btn btn-info btn-sm"
+            href="{{ route('end_service', {id: service.id}) }}{% if next_url %}?next_url={{ next_url|url_encode }}{% endif %}">
+                <i class="fa fa-check"></i> {{ trans('Ukoncit') }}
+            </a>
+        {% endif %}
+
+        {% if user.is_service or user.is_superuser %}
+            <a class="btn btn-sm btn-info" href="{{ route('service_detail', {id: service.id}) }}?next_url={{ next_url }}">
+                <i class="fa fa-search-plus"></i> {{ trans('Detail servisu') }}
+            </a>
+        {% endif %}
+    </div>
+
+    <div>
+        {% if service.locations_location %}
+            <a class="btn btn-success btn-sm" href="{{ route('detail_location', {id: service.locations_location.id}) }}">
+                <i class="fa fa-university"></i> {{ trans('Na prevadzku') }}
+            </a>
+        {% endif %}
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Zavrieť</button>
+    </div>
+</div>

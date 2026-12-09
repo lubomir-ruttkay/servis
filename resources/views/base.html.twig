@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="sk">
+    <head>
+        <meta charset="utf-8">
+        <title>UNIFIN servis {% block title %}{% endblock %}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        {{ vite(['resources/sass/app.scss', 'resources/js/app.js'])|raw }}
+        {% block extrahead %}{% endblock %}
+    </head>
+    <body class="d-flex flex-column min-vh-100">
+
+        <main class="container-fluid mt-3 flex-grow-1">
+            <div class="row">
+                <div class="col-md-12">
+                    {% block body %}{% endblock %}
+                </div>
+            </div>
+        </main>
+
+        <footer id="footer" class="mt-5 py-3 bg-light border-top">
+            <div class="container-fluid">
+                <p class="mb-0 text-muted small">2016, UNIFIN spol. s r.o.. Roman Hajnala, 0903 162 138.</p>
+            </div>
+        </footer>
+
+        {% block extrafooter %}{% endblock %}
+    </body>
+</html>

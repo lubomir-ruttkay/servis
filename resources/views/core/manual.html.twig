@@ -1,0 +1,83 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Navod') }} - {{ trans('Servis UNIFIN') }}{% endblock %}
+
+{% block body %}
+<div class="container mt-3 mb-5">
+    <div class="border-bottom pb-2 mb-4">
+        <h1>{{ trans('Navod') }}</h1>
+        <p class="lead text-muted mb-0">{{ trans('Navod na pouzivanie servisneho portalu.') }}</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <section id="login" class="mb-5">
+                <h2>{{ trans('Prihlasenie') }}</h2>
+                <p>Vyplníme používateľské meno a heslo a stlačíme tlačítko „Prihlásiť“. Prihlasovacie údaje sú zhodné s údajmi pre aplikáciu NovoVLTech.</p>
+                <a href="{{ asset('files/manual/login.jpg') }}" target="_blank" rel="noopener" class="d-inline-block mb-3">
+                    <img src="{{ asset('files/manual/login.jpg') }}" alt="Prihlásenie" class="img-thumbnail" style="max-width: 450px;">
+                </a>
+            </section>
+
+            <section id="homepage" class="mb-5">
+                <h2>{{ trans('Domovska stranka') }}</h2>
+                <p>Na tejto stránke vidíme zoznam jednotlivých zariadení na herni, rozdelený podľa ich typov. Ak niektoré zariadenie v zozname nevidíme (napr. klimatizácia, reklamný nápis a pod.), použijeme položku „Iné“ a zariadenie popíšeme pri zadávaní textu servisného zásahu. Vpravo vidíme zoznam servisných zásahov v tejto herni, pričom najvyššie sú najnovšie zásahy. Červená farba znamená neukončený servis.</p>
+
+                <a href="{{ asset('files/manual/homepage.jpg') }}" target="_blank" rel="noopener" class="d-inline-block mb-3">
+                    <img src="{{ asset('files/manual/homepage.jpg') }}" alt="Domovská stránka" class="img-thumbnail" style="max-width: 450px;">
+                </a>
+
+                <p>Ak klikneme na domovskej stránke pri názve zariadenia na šipku smerujúcu dolu, máme tri možnosti:</p>
+                <ul>
+                    <li>„Podrobnosti“ – tu nájdeme detaily, servisy a históriu tohto zariadenia</li>
+                    <li>„História“ – zobrazíme históriu zariadenia v modálnom okne</li>
+                    <li>„Pridať servis“ – skratka pre rýchle pridanie servisu</li>
+                </ul>
+
+                <p>Ak klikneme na domovskej stránke na modré tlačítko „Podrobnosti“ pri názve servisu, vyvoláme modálne okno, kde vidíme celú históriu servisu. Tu môžeme doplniť do servisu ďalšie údaje (napr. zásah ďalšej osoby), alebo v prípade otvoreného servisu zvoliť jeho ukončenie.</p>
+
+                <a href="{{ asset('files/manual/service_modal.jpg') }}" target="_blank" rel="noopener" class="d-inline-block mb-3">
+                    <img src="{{ asset('files/manual/service_modal.jpg') }}" alt="Detail servisu" class="img-thumbnail" style="max-width: 450px;">
+                </a>
+            </section>
+
+            <section id="device" class="mb-5">
+                <h2>{{ trans('Detail zariadenia a pridanie servisu') }}</h2>
+                <p>Klikneme ľavým tlačítkom myši na zvolené zariadenie (na jeho názov, nie na šipku vedľa názvu) a v modálnom okne vidíme podrobnosti tohto zariadenia. Tlačítkom „Pridať servis“ prejdeme na formulár pridávania servisu.</p>
+
+                <p>Do poľa „Kontakt“ napíšeme meno osoby, alebo kontakt na osobu, s ktorou sa servis rieši.</p>
+
+                <p>Do poľa „Poznámka“ napíšeme stručný popis poruchy.</p>
+
+                <p>V poli „Dĺžka servisného zásahu“ vyplníme čas zásahu v minútach len vtedy, pokiaľ servis ukončujeme. Ak servis zostane otvorený, napr. pre technika, čas zatiaľ nezapisujeme a zapíšeme ho až pri ukončení servisu.</p>
+
+                <p>Tlačítko „Zapísať servis“ formulár uloží a servis nechá otvorený – použijeme ho v prípade, že sa na servise ešte bude pracovať. Použijeme ho napr. pri začiatku zásahu a potrebe následného riešenia neskôr, alebo ďalšou osobou.</p>
+
+                <p>Tlačítko „Zapísať a ukončiť servis“ formulár uloží a servis zároveň ukončí. Použijeme ho napr. pri jednorazových zásahoch.</p>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a href="{{ asset('files/manual/device_detail_modal.jpg') }}" target="_blank" rel="noopener">
+                        <img src="{{ asset('files/manual/device_detail_modal.jpg') }}" alt="Detail zariadenia" class="img-thumbnail" style="max-width: 450px;">
+                    </a>
+                    <a href="{{ asset('files/manual/add_servis.jpg') }}" target="_blank" rel="noopener">
+                        <img src="{{ asset('files/manual/add_servis.jpg') }}" alt="Pridanie servisu" class="img-thumbnail" style="max-width: 450px;">
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-md-3 offset-md-1">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">Obsah:</h5>
+                    <ol class="list-unstyled mb-0">
+                        <li class="mb-1"><a href="#login">Prihlásenie do systému</a></li>
+                        <li class="mb-1"><a href="#homepage">Domovská stránka</a></li>
+                        <li><a href="#device">Detail zariadenia a pridávanie servisu</a></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

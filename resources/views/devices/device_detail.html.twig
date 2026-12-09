@@ -1,0 +1,208 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Servis UNIFIN') }} - {{ trans('Podrobnosti o zariadeni') }}{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-4 mt-3">
+    <h3 class="mb-1">{{ trans('Podrobnosti o zariadeni') }}</h3>
+    <h1>
+        {{ device.serial_number }} {{ device.devices_devicetype.name ?? '' }}
+        {% if device.short_name %}<small class="text-muted fs-4">({{ device.short_name }})</small>{% endif %}
+    </h1>
+
+    {% if device.deleted %}
+        <div class="alert alert-danger mt-2" role="alert">{{ trans('Zariadenie je zmazane') }}</div>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        {% if device.locations_location %}
+            <a class="btn btn-info" href="{{ route('detail_location', {id: device.locations_location.id}) }}">
+                <i class="fa fa-home"></i> {{ trans('Naspat na prevadzku') }}
+            </a>
+        {% endif %}
+
+        <a class="btn btn-warning"
+           href="{{ route('add_service', {deviceId: device.id}) }}?next_url={{ ('/zariadenia/podrobnosti-o-zariadeni/' ~ device.id)|url_encode }}">
+            <i class="fa fa-plus"></i> {{ trans('Pridat servis') }}
+        </a>
+
+        {% if user.is_service or user.is_superuser %}
+            <a class="btn btn-success"
+               href="{{ route('edit_device', {id: device.id}) }}?next_url={{ ('/zariadenia/podrobnosti-o-zariadeni/' ~ device.id)|url_encode }}">
+                <i class="fa fa-edit fa-fw"></i> {{ trans('Upravit') }}
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-info mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fa fa-info-circle" aria-hidden="true"></i> {{ trans('Detail zariadenia') }}</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold" style="width: 40%;">{{ trans('Kratke cislo') }}:</td>
+                            <td>{{ device.short_name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">{{ trans('Vyrobne cislo') }}:</td>
+                            <td>{{ device.serial_number }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">{{ trans('Typ zariadenia') }}:</td>
+                            <td>{{ device.devices_devicetype.name ?? '' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">{{ trans('Kabinet') }}:</td>
+                            <td>{{ device.cabinet }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">{{ trans('IP adresa') }}:</td>
+                            <td>{{ device.ip }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card border-info mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fa fa-wrench"></i> {{ trans('Servisy zariadenia') }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>{{ trans('Datum') }}</th>
+                                <th>{{ trans('Status') }}</th>
+                                <th>{{ trans('Zadavatel') }}</th>
+                                <th>{{ trans('Technik') }}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for service in services %}
+                                {% set isFinished = service.ended or (service.services_servicestatus.ended ?? false) %}
+                                <tr>
+                                    <td>{{ service.created ? service.created|date('d.m.Y H:i') : '' }}</td>
+                                    <td>
+                                        <span class="badge {% if not isFinished %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                            {{ service.services_servicestatus.full_name ?? '' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ service.creator }}</td>
+                                    <td>{{ service.assignedUser }}</td>
+                                    <td class="text-end">
+                                        <button type="button"
+                                                class="btn btn-info btn-sm js-service-modal"
+                                                data-url="{{ route('service_detail_modal', {id: service.id}) }}?next_url={{ ('/zariadenia/podrobnosti-o-zariadeni/' ~ device.id)|url_encode }}">
+                                            <i class="fa fa-search"></i> {{ trans('Podrobnosti') }}
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-muted text-center">{{ trans('Ziadne servisy.') }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card border-info mb-5">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fa fa-history"></i> {{ trans('Historia zariadenia') }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>{{ trans('Datum') }}</th>
+                                <th>{{ trans('Uzivatel') }}</th>
+                                <th>{{ trans('Akcia') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for history in histories %}
+                                <tr>
+                                    <td>{{ history.created ? history.created|date('d.m.Y H:i:s') : '' }}</td>
+                                    <td>{{ history.users_user }}</td>
+                                    <td>{{ history.action }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-muted text-center">{{ trans('Ziadne zaznamy v historii.') }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="serviceDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="serviceDetailModalContent"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modalEl = document.getElementById('serviceDetailModal');
+    const contentEl = document.getElementById('serviceDetailModalContent');
+    if (!modalEl || !contentEl || !window.bootstrap) {
+        return;
+    }
+
+    const bsModal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.js-service-modal');
+        if (!btn) {
+            return;
+        }
+
+        e.preventDefault();
+        const url = btn.getAttribute('data-url');
+        if (!url) {
+            return;
+        }
+
+        contentEl.innerHTML = '<div class="modal-body text-center py-4"><i class="fa fa-spinner fa-spin"></i></div>';
+        bsModal.show();
+
+        fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+            .then(function (resp) {
+                if (!resp.ok) {
+                    throw new Error('HTTP ' + resp.status);
+                }
+                return resp.text();
+            })
+            .then(function (html) {
+                contentEl.innerHTML = html;
+            })
+            .catch(function () {
+                contentEl.innerHTML = '<div class="modal-body text-danger">Nepodarilo sa nacitat podrobnosti servisu.</div>';
+            });
+    });
+});
+</script>
+{% endblock %}

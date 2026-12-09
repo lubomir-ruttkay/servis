@@ -1,0 +1,71 @@
+{% extends "base_menu" %}
+
+{% block title %}{{ trans('Online NXCS monitor') }}{% endblock %}
+
+{% block body %}
+<div class="border-bottom pb-2 mb-3 mt-3">
+    <h1><i class="fa fa-signal" aria-hidden="true"></i> {{ trans('Online NXCS monitor') }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <table id="nxcs_monitor_table" class="table table-striped table-hover table-sm w-100">
+            <thead>
+                <tr>
+                    <th>{{ trans('Prevadzka') }}</th>
+                    <th>{{ trans('UPD') }}</th>
+                    <th>{{ trans('Uptime') }}</th>
+                    <th>{{ trans('Ping') }}</th>
+                    <th>{{ trans('Model PC') }}</th>
+                    <th>{{ trans('SN PC') }}</th>
+                    <th>{{ trans('Queues') }}</th>
+                    <th>{{ trans('Backup cashdesk') }}</th>
+                    <th>{{ trans('Backup disk') }}</th>
+                    <th>{{ trans('Backup flashdisk') }}</th>
+                    <th>{{ trans('UPS status') }}</th>
+                    <th>{{ trans('UPS teplota') }}</th>
+                    <th>{{ trans('ATM UPS status') }}</th>
+                    <th>{{ trans('ATM UPS teplota') }}</th>
+                    <th>{{ trans('DF') }}</th>
+                    <th>{{ trans('RAID') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                    <tr {% if not record.getStatus() %}class="table-danger"{% endif %}>
+                        <td>{{ record.location }}</td>
+                        <td data-order="{{ record.modified|date('Y-m-d H:i:s') }}">{{ record.modified|date('d.m.Y H:i:s') }}</td>
+                        <td>{{ record.uptime }}</td>
+                        <td>{{ record.ping }} ms</td>
+                        <td>{{ record.pc_model }}</td>
+                        <td>{{ record.pc_serial }}</td>
+                        <td>{{ record.queues_count }}</td>
+                        <td>{{ record.backup_cashdesk }}</td>
+                        <td>{{ record.backup_disk }}</td>
+                        <td>{{ record.backup_flashdisk }}</td>
+                        <td>{{ record.ups_server_status }}</td>
+                        <td>{{ record.ups_server_temp }}</td>
+                        <td>{{ record.ups_atm_status }}</td>
+                        <td>{{ record.ups_atm_temp }}</td>
+                        <td>{{ record.hdd_df }}</td>
+                        <td>{{ record.hdd_raid }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tableEl = document.querySelector('#nxcs_monitor_table');
+    if (tableEl) {
+        new DataTable(tableEl, {
+            pageLength: 50,
+            scrollX: true,
+            order: []
+        });
+    }
+});
+</script>
+{% endblock %}
