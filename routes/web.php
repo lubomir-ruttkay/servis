@@ -64,6 +64,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/servisy/nahradne-diely/json', [ServiceController::class, 'partsJson'])->name('repair_parts_json');
     //Route::get('/servis/{id}/vytvorit-servisny-list', fn ($id) => "Vytvoriť servisný list k servisu ($id) - v príprave")->name('create_sd');
     Route::post('/servisy/detail-servisu/{id}', [ServiceController::class, 'addRepairPart'])->name('service_detail.add_part');
+
+    Route::get('/servisy/priradit-skupinu-servisu/{id}/{groupName}', [ServiceController::class, 'changeGroup'])->name('change_group_service');
     
     // Export PDF servisného listu
     Route::get('/reporty/export-sd-pdf/{id}', [ReportController::class, 'exportSdPdf'])->name('export_sd_pdf');

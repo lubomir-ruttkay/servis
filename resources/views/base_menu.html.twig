@@ -5,54 +5,7 @@
         <title>UNIFIN servis | {% block title %}{% endblock %}</title>
         <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script>
-        (function () {
-            const storageKey = 'unifin_bs_theme';
-            const root = document.documentElement;
-
-            function applyTheme(theme) {
-                if (theme === 'dark') {
-                    root.setAttribute('data-bs-theme', 'dark');
-                } else {
-                    root.removeAttribute('data-bs-theme');
-                    theme = 'light';
-                }
-                try {
-                    localStorage.setItem(storageKey, theme);
-                } catch (e) {}
-                updateThemeLabels(theme);
-            }
-
-            function updateThemeLabels(theme) {
-                const labelEl = document.getElementById('themeModeLabel');
-                if (!labelEl) return;
-                labelEl.textContent = theme === 'dark'
-                    ? labelEl.dataset.lightLabel
-                    : labelEl.dataset.darkLabel;
-            }
-
-            let savedTheme = 'light';
-            try {
-                savedTheme = localStorage.getItem(storageKey) || 'light';
-            } catch (e) {}
-
-            if (savedTheme === 'dark') {
-                root.setAttribute('data-bs-theme', 'dark');
-            } else {
-                root.removeAttribute('data-bs-theme');
-            }
-
-            window.toggleColorTheme = function (e) {
-                if (e) e.preventDefault();
-                const isDark = root.getAttribute('data-bs-theme') === 'dark';
-                applyTheme(isDark ? 'light' : 'dark');
-            };
-
-            document.addEventListener('DOMContentLoaded', function () {
-                updateThemeLabels(root.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light');
-            });
-        })();
-        </script>
+        <script src="{{ asset('js/main.js') }}"></script>
         {{ vite(['resources/sass/app.scss', 'resources/js/app.js'])|raw }}
         {% block extrahead %}{% endblock %}
     </head>
@@ -86,34 +39,7 @@
                 </div>
             </div>
         </div>
-
-        <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const modalEl = document.getElementById('myModal');
-            const modalContentEl = document.getElementById('myModalContent');
-            if (!modalEl || !modalContentEl) return;
-
-            const bsModal = new window.bootstrap.Modal(modalEl);
-
-            document.body.addEventListener('click', function (e) {
-                const trigger = e.target.closest('[data-bs-toggle="modal"][data-bs-target="#myModal"]');
-                if (!trigger) return;
-
-                const url = trigger.getAttribute('href');
-                if (!url || url === '#') return;
-
-                e.preventDefault();
-                modalContentEl.innerHTML = '<div class="modal-body text-center p-4"><div class="spinner-border text-primary" role="status"></div></div>';
-                bsModal.show();
-
-                fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                    .then(res => res.text())
-                    .then(html => { modalContentEl.innerHTML = html; })
-                    .catch(() => { modalContentEl.innerHTML = '<div class="modal-body text-danger">Nepodarilo sa načítať obsah.</div>'; });
-            });
-        });
-        </script>
-
         {% block extrafooter %}{% endblock %}
+        <div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;"></div>
     </body>
 </html>

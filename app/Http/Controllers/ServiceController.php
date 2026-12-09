@@ -10,6 +10,7 @@ use App\Models\ServicesRepairpart;
 use App\Models\ServicesServicestatus;
 use App\Models\DevicesDevicetype;
 use App\Models\LocationsOperator;
+use App\Models\HistoryServicehistory;
 
 use Illuminate\Http\Request;
 use Schema;
@@ -712,4 +713,158 @@ class ServiceController extends Controller
             ->route('service_detail', ['id' => $service->id])
             ->with('info', $message);
     }
+
+    public function changeGrou2p(Request $request, int $id, string $groupName)
+    {
+        $service = ServicesService::with('users_group')->findOrFail($id);
+        $cleanGroupName = trim($groupName);
+
+/*        $allowedGroups = ['Nezaradene', 'IT', 'Technici', 'IO', 'Kamery', 'ATM'];
+        if (!in_array($cleanGroupName, $allowedGroups, true)) {
+            abort(400, 'Neplatna skupina.');
+        }*/
+
+        if ($cleanGroupName === 'Nezaradene') {
+            $service->group_id = null;
+            $label = 'Nezaradene';
+        } else {
+            $group = UsersGroup::query()
+                ->where('name', $cleanGroupName)
+                ->first();
+
+            if (!$group) {
+                return redirect()
+                    ->route('services_list')
+                    ->with('warning', trans('Skupina :group nebola najdena.', ['group' => $cleanGroupName]));
+            }
+
+            $service->group_id = $group->id;
+            $label = $group->name;
+        }
+
+        if (Schema::hasColumn($service->getTable(), 'modified')) {
+            $service->modified = now();
+        }
+
+        $service->save();
+
+        if (class_exists(\App\Models\HistoryServicehistory::class)) {
+            $history = new \App\Models\HistoryServicehistory();
+            $historyTable = $history->getTable();
+
+            if (Schema::hasColumn($historyTable, 'service_id')) {
+                $history->service_id = $service->id;
+            }
+            if (Schema::hasColumn($historyTable, 'user_id')) {
+                $history->user_id = $request->user()?->id;
+            }
+            if (Schema::hasColumn($historyTable, 'action')) {
+                $history->action = 'Zmena skupiny';
+            }
+            if (Schema::hasColumn($historyTable, 'note')) {
+                $history->note = "Skupina: {$label}";
+            }
+            if (Schema::hasColumn($historyTable, 'ip')) {
+                $history->ip = $request->ip();
+            }
+            if (Schema::hasColumn($historyTable, 'created')) {
+                $history->created = now();
+            }
+            if (Schema::hasColumn($historyTable, 'modified')) {
+                $history->modified = now();
+            }
+
+            $history->save();
+        }
+
+        $message = trans('Skupina servisu bola zmenena na :group.', ['group' => $label]);
+
+        return redirect()
+            ->route('services_list')
+            ->with('status', $message);
+    }    
+
+    public function changeGroup(Request $request, HistoryServicehistory $history, int $id, string $groupName)
+    {
+        if (!$this->canEndService($request->user())) {
+            abort(403);
+        }
+        $service = ServicesService::with('users_group')->findOrFail($id);
+        $cleanGroupName = trim($groupName);
+
+        if ($cleanGroupName === 'Nezaradene') {
+            $service->group_id = null;
+            $label = 'Nezaradene';
+            $hasGroup = false;
+        } else {
+            $group = UsersGroup::query()
+                ->where('name', $cleanGroupName)
+                ->first();
+
+            if (!$group) {
+                if ($request->expectsJson() || $request->ajax()) {
+                    return response()->json([
+                        'ok' => false,
+                        'message' => trans('Skupina :group nebola najdena.', ['group' => $cleanGroupName]),
+                    ], 404);
+                }
+
+                return redirect()
+                    ->route('services_list')
+                    ->with('warning', trans('Skupina :group nebola najdena.', ['group' => $cleanGroupName]));
+            }
+
+            $service->group_id = $group->id;
+            $label = $group->name;
+            $hasGroup = true;
+        }
+
+        if (Schema::hasColumn($service->getTable(), 'modified')) {
+            $service->modified = now();
+        }
+
+        $service->save();
+
+        $historyTable = $history->getTable();
+
+        if (Schema::hasColumn($historyTable, 'service_id')) {
+            $history->service_id = $service->id;
+        }
+        if (Schema::hasColumn($historyTable, 'user_id')) {
+            $history->user_id = $request->user()?->id;
+        }
+        if (Schema::hasColumn($historyTable, 'action')) {
+            $history->action = 'Zmena skupiny';
+        }
+        if (Schema::hasColumn($historyTable, 'note')) {
+            $history->note = "Skupina: {$label}";
+        }
+        if (Schema::hasColumn($historyTable, 'ip')) {
+            $history->ip = $request->ip();
+        }
+        if (Schema::hasColumn($historyTable, 'created')) {
+            $history->created = now();
+        }
+        if (Schema::hasColumn($historyTable, 'modified')) {
+            $history->modified = now();
+        }
+
+        $history->save();
+
+        $message = trans('Skupina servisu bola zmenena na :group.', ['group' => $label]);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'ok' => true,
+                'service_id' => $service->id,
+                'group_name' => $label,
+                'has_group' => $hasGroup,
+                'message' => $message,
+            ]);
+        }
+
+        return redirect()
+            ->route('services_list')
+            ->with('status', $message);
+    }    
 }    

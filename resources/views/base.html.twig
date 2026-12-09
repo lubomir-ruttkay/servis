@@ -4,54 +4,7 @@
         <meta charset="utf-8">
         <title>UNIFIN servis {% block title %}{% endblock %}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script>
-        (function () {
-            const storageKey = 'unifin_bs_theme';
-            const root = document.documentElement;
-
-            function applyTheme(theme) {
-                if (theme === 'dark') {
-                    root.setAttribute('data-bs-theme', 'dark');
-                } else {
-                    root.removeAttribute('data-bs-theme');
-                    theme = 'light';
-                }
-                try {
-                    localStorage.setItem(storageKey, theme);
-                } catch (e) {}
-                updateThemeLabels(theme);
-            }
-
-            function updateThemeLabels(theme) {
-                const labelEl = document.getElementById('themeModeLabel');
-                if (!labelEl) return;
-                labelEl.textContent = theme === 'dark'
-                    ? labelEl.dataset.lightLabel
-                    : labelEl.dataset.darkLabel;
-            }
-
-            let savedTheme = 'light';
-            try {
-                savedTheme = localStorage.getItem(storageKey) || 'light';
-            } catch (e) {}
-
-            if (savedTheme === 'dark') {
-                root.setAttribute('data-bs-theme', 'dark');
-            } else {
-                root.removeAttribute('data-bs-theme');
-            }
-
-            window.toggleColorTheme = function (e) {
-                if (e) e.preventDefault();
-                const isDark = root.getAttribute('data-bs-theme') === 'dark';
-                applyTheme(isDark ? 'light' : 'dark');
-            };
-
-            document.addEventListener('DOMContentLoaded', function () {
-                updateThemeLabels(root.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light');
-            });
-        })();
-        </script>        
+        <script src="js/main.js" type="text/javascript"></script>
         {{ vite(['resources/sass/app.scss', 'resources/js/app.js'])|raw }}
         {% block extrahead %}{% endblock %}
     </head>
