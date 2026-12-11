@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class HistoryDevicehistory
@@ -30,6 +31,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class HistoryDevicehistory extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'history_devicehistory';
 	public $timestamps = false;
 

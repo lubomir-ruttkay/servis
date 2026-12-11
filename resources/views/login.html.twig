@@ -10,9 +10,9 @@
                 <a class="btn btn-sm btn-primary" href="{{ route('manual') }}">
                     <i class="fa fa-question-circle-o" aria-hidden="true"></i> {{ trans('Navod') }}
                 </a>
-                <!-- <a class="btn btn-sm btn-primary" href="#">
-                    <i class="fa fa-commenting-o" aria-hidden="true"></i> {{ trans('FAQ otazky') }}
-                </a> -->
+                <a class="btn btn-sm btn-primary" href="{{ route('cookies') }}">
+                    <i class="fa fa-info-circle" aria-hidden="true"></i> {{ trans('Cookies') }}
+                </a>
             </div>
 
             <h3 class="mb-4">{{ trans('Servis UNIFIN') }}</h3>
@@ -46,7 +46,7 @@
             </form>
 
             <p class="mt-5 text-center text-muted" style="font-size: 75%;">
-                Copyright © 2016 www.unifin.sk. Všetky práva vyhradené. Roman Hajnala, 0903 162 138.
+                Copyright © 2016-{{ "now"|date("Y") }} UNIFIN, spol. s r. o. Všetky práva vyhradené.
             </p>
         </div>
     </div>

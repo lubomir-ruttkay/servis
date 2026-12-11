@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class LocationsTypelocation
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class LocationsTypelocation extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'locations_typelocation';
 	public $timestamps = false;
 

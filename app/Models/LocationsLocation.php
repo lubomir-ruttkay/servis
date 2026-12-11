@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class LocationsLocation
@@ -54,6 +55,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class LocationsLocation extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'locations_location';
 	public $timestamps = false;
 

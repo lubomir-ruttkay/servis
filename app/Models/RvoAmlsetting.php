@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class RvoAmlsetting
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class RvoAmlsetting extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'rvo_amlsettings';
 	public $timestamps = false;
 

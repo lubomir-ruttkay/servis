@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class HistoryServicehistory
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class HistoryServicehistory extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'history_servicehistory';
 	public $timestamps = true;
 	const CREATED_AT = 'created';

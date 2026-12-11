@@ -16,6 +16,7 @@ use App\Http\Controllers\DeviceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/navod', [CoreController::class, 'manual'])->name('manual');
+Route::get('/cookies', [CoreController::class, 'cookies'])->name('cookies');
 
 Route::middleware('guest')->group(function () {
     Route::get('/prihlasenie', [AuthController::class, 'showLogin'])->name('login');

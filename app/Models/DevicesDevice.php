@@ -9,6 +9,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class DevicesDevice
@@ -34,6 +35,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class DevicesDevice extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'devices_device';
 	public $timestamps = false;
 

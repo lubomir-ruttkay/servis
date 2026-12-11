@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class MonitoringMonitoringrecord
@@ -38,6 +39,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class MonitoringMonitoringrecord extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'monitoring_monitoringrecord';
 	public $timestamps = false;
 

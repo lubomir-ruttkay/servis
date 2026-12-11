@@ -21,4 +21,9 @@ class CoreController extends Controller
     {
         return view('core.manual');
     }
+
+    public function cookies()
+    {
+        return view('core.cookies');
+    }
 }

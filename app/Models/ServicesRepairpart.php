@@ -7,6 +7,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class ServicesRepairpart
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ServicesRepairpart extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'services_repairpart';
 	public $timestamps = false;
 

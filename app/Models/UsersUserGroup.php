@@ -7,6 +7,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class UsersUserGroup
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class UsersUserGroup extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'users_user_groups';
 	public $timestamps = false;
 

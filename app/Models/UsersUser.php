@@ -6,9 +6,17 @@
 
 namespace App\Models;
 
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Filament\Models\Contracts\HasName;
+
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class UsersUser
@@ -46,10 +54,9 @@ use Illuminate\Database\Eloquent\Model;
  * @package App\Models
  */
 
-use Illuminate\Foundation\Auth\User as Authenticatable;
-
-class UsersUser extends Authenticatable
+class UsersUser extends Authenticatable implements FilamentUser, HasName
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'users_user';
 	public $timestamps = false;
 
@@ -196,4 +203,52 @@ class UsersUser extends Authenticatable
             ->with(['services.devices_device.devices_devicetype'])
             ->orderByDesc('created');
     }	
+
+	public function canAccessPanel(Panel $panel): bool
+    {
+        return (bool) $this->is_superuser && (bool) $this->is_active;
+    }
+
+	public function getFilamentName(): string
+    {
+        $fullName = trim("{$this->first_name} {$this->last_name}");
+
+        if ($fullName !== '') {
+            return $fullName;
+        }
+
+        if (!empty($this->username)) {
+            return (string) $this->username;
+        }
+
+        return "User #{$this->id}";
+    }
+	protected function firstName(): Attribute
+	{
+		return Attribute::make(
+			set: fn (?string $value): string => $value ?? '',
+		);
+	}
+
+	protected function lastName(): Attribute
+	{
+		return Attribute::make(
+			set: fn (?string $value): string => $value ?? '',
+		);
+	}
+
+	protected function email(): Attribute
+	{
+		return Attribute::make(
+			set: fn (?string $value): string => $value ?? '',
+		);
+	}
+
+	protected function phone(): Attribute
+	{
+		return Attribute::make(
+			set: fn (?string $value): string => $value ?? '',
+		);
+	}
+	
 }

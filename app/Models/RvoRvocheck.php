@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class RvoRvocheck
@@ -36,6 +37,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class RvoRvocheck extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'rvo_rvocheck';
 	public $timestamps = true;
 	const CREATED_AT = 'created';

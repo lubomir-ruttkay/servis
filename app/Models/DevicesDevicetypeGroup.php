@@ -7,6 +7,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class DevicesDevicetypeGroup
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class DevicesDevicetypeGroup extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'devices_devicetype_groups';
 	public $timestamps = false;
 

@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Class UsersGroup
@@ -48,4 +49,14 @@ class UsersGroup extends Model
 	{
 		return $this->hasMany(UsersGroupUser::class, 'group_id');
 	}
+
+	public function users(): BelongsToMany
+	{
+		return $this->belongsToMany(
+			UsersUser::class,
+			'users_group_users',
+			'group_id',
+			'user_id'
+		);
+    }
 }

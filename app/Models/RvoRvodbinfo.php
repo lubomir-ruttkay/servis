@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\LogsDjangoAdminAction;
 
 /**
  * Class RvoRvodbinfo
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class RvoRvodbinfo extends Model
 {
+    use LogsDjangoAdminAction;
 	protected $table = 'rvo_rvodbinfo';
 	public $timestamps = false;
 
