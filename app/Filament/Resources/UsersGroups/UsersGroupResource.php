@@ -26,7 +26,7 @@ class UsersGroupResource extends Resource
 
     protected static ?string $navigationLabel = 'Skupiny';
 
-    protected static ?string $modelLabel = 'Skupina';
+    protected static ?string $modelLabel = 'Skupinu';
 
     protected static ?string $pluralModelLabel = 'Skupiny';
 

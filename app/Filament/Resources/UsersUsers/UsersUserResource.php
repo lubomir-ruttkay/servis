@@ -25,6 +25,10 @@ use Illuminate\Support\Facades\Hash;
 use Filament\Forms\Components\Placeholder;
 use Illuminate\Database\Eloquent\Builder;
 
+use App\Services\PasswordSecurityService;
+
+use Filament\Schemas\Components\Utilities\Get;
+
 class UsersUserResource extends Resource
 {
     protected static ?string $model = UsersUser::class;
@@ -53,13 +57,29 @@ class UsersUserResource extends Resource
                             ->maxLength(150)
                             ->unique(ignoreRecord: true),
 
-                        TextInput::make('password')
+                        /*TextInput::make('password')
                             ->label('Heslo')
                             ->password()
                             ->revealable()
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->dehydrated(fn (?string $state): bool => filled($state))
                             ->dehydrateStateUsing(fn (string $state): string => Hash::make($state)),
+*/
+                        TextInput::make('new_password')
+                            ->label('Nové heslo')
+                            ->password()
+                            ->revealable()
+                            ->autocomplete('new-password')
+                            ->required(fn (string $operation): bool => $operation === 'create')
+                            ->helperText(function (Get $get): string {
+                                $isPrivileged = (bool) $get('is_superuser') || (bool) $get('is_staff');
+                                $minLength = $isPrivileged
+                                    ? (int) config('auth_security.password_policy.privileged_min_length', 20)
+                                    : (int) config('auth_security.password_policy.min_length', 15);
+                                $keepLimit = (int) config('auth_security.password_history.keep', 10);
+
+                                return "Min. {$minLength} znakov, veľké/malé písmeno, číslica, špeciálny znak. Nesmie sa zhodovať s poslednými {$keepLimit} heslami. Nechajte prázdne, ak heslo nemeníte.";
+                            }),
 
                         TextInput::make('first_name')
                             ->label('Meno')
@@ -89,13 +109,13 @@ class UsersUserResource extends Resource
                             ->default(true),
 
                         Toggle::make('is_staff')
-                            ->label('Personál (staff)'),
+                            ->label('Admin'),
 
                         Toggle::make('is_superuser')
                             ->label('Superpoužívateľ'),
 
                         Toggle::make('is_leader')
-                            ->label('Prevádzkar'),
+                            ->label('Prevádzkár'),
 
                         Toggle::make('is_reporter')
                             ->label('Dozor'),
@@ -190,7 +210,7 @@ class UsersUserResource extends Resource
                     ->searchable(),
 
                 IconColumn::make('is_leader')
-                    ->label('Prevádzkar')
+                    ->label('Prevádzkár')
                     ->boolean()
                     ->sortable(),
 
@@ -200,9 +220,19 @@ class UsersUserResource extends Resource
                     ->sortable(),
 
                 IconColumn::make('is_service')
-                    ->label('Servisný technik')
+                    ->label('Technik')
                     ->boolean()
                     ->sortable(),
+
+                IconColumn::make('is_staff')
+                    ->label('Admin')
+                    ->boolean()
+                    ->sortable(),
+                    
+                IconColumn::make('is_superuser')
+                    ->label('Superpoužívateľ')
+                    ->boolean()
+                    ->sortable(),                    
             ])
             ->defaultSort('last_name');
     }

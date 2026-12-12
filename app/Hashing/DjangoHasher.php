@@ -3,11 +3,16 @@
 namespace App\Hashing;
 
 use Illuminate\Contracts\Hashing\Hasher;
+use Illuminate\Support\Facades\Hash;
 
 class DjangoHasher implements Hasher
 {
     public function info($hashedValue): array
     {
+        if (is_string($hashedValue) && str_starts_with($hashedValue, '$argon2id$')) {
+            return password_get_info($hashedValue);
+        }
+
         return ['algo' => null, 'algoName' => 'django_pbkdf2_sha256', 'options' => []];
     }
 
@@ -22,10 +27,21 @@ class DjangoHasher implements Hasher
 
     public function check(#[\SensitiveParameter] $value, $hashedValue, array $options = []): bool
     {
-        if (empty($hashedValue)) {
+        if (empty($hashedValue) || !is_string($hashedValue)) {
             return false;
         }
 
+        // 1. Ak ide o hash vytvorený cez argon2id (alebo bcrypt), nech ho overí štandardný driver
+        if (
+            str_starts_with($hashedValue, '$argon2id$')
+            || str_starts_with($hashedValue, '$argon2i$')
+            || str_starts_with($hashedValue, '$2y$')
+            || str_starts_with($hashedValue, '$2a$')
+        ) {
+            return password_verify($value, $hashedValue);
+        }
+
+        // 2. Pôvodný Django pbkdf2_sha256 formát
         $parts = explode('$', $hashedValue);
         if (count($parts) !== 4 || $parts[0] !== 'pbkdf2_sha256') {
             return false;

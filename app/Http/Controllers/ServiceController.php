@@ -190,6 +190,10 @@ class ServiceController extends Controller
 
     public function storeInfo(Request $request, int $id)
     {
+        if (!$this->canManageService($request->user())) {
+            return abort(401);
+        }
+
         $service = ServicesService::findOrFail($id);
 
         $validated = $request->validate([
@@ -264,7 +268,7 @@ class ServiceController extends Controller
     {
         $service = ServicesService::findOrFail($id);
 
-        if (!$this->canEndService($request->user())) {
+        if (!$this->canManageService($request->user())) {
             abort(403);
         }
 
@@ -333,6 +337,10 @@ class ServiceController extends Controller
 
     public function takeService(Request $request, int $id)
     {
+        if (!$this->canManageService($request->user())) {
+            abort(403);
+        }
+
         $service = ServicesService::with('devices_device')->findOrFail($id);
 
         // Nájdenie stavu prebratého servisu podľa tvojich dát v services_servicestatus
@@ -391,6 +399,10 @@ class ServiceController extends Controller
 
     public function addRepairPart(Request $request, int $id)
     {
+        if (!$this->canManageService($request->user())) {
+            return abort(401);
+        }
+
         $service = ServicesService::findOrFail($id);
 
         $ksRaw = $request->input('ks');
@@ -440,7 +452,7 @@ class ServiceController extends Controller
             ->with('status', trans('Nahradny diel bol pridany.'));
     }    
 
-    private function canEndService($user): bool
+    private function canManageService($user): bool
     {
         if (!$user) {
             return false;
@@ -466,7 +478,7 @@ class ServiceController extends Controller
 
     public function create(Request $request, int $id)
     {
-        if (!$this->canEndService($request->user())) {
+        if (!$this->canManageService($request->user())) {
             return abort(401);
         }
 
@@ -484,7 +496,7 @@ class ServiceController extends Controller
             'device' => $device,
             'default_contact' => $this->formatUserLabel($user),
             'default_duration' => 15,
-            'can_end_service' => $this->canEndService($user),
+            'can_end_service' => $this->canManageService($user),
             'next_url' => (string) $request->query('next_url', $defaultNextUrl),
         ]);
     }
@@ -493,7 +505,7 @@ class ServiceController extends Controller
     {
         $device = DevicesDevice::with('locations_location')->findOrFail($id);
         $user = $request->user();
-        $canEnd = $this->canEndService($user);
+        $canEnd = $this->canManageService($user);
         if (!$canEnd) {
             return abort(401);
         }
@@ -634,7 +646,7 @@ class ServiceController extends Controller
 
     public function leaveService(Request $request, int $id)
     {
-        if (!$this->canEndService($request->user())) {
+        if (!$this->canManageService($request->user())) {
             abort(403);
         }
 
@@ -716,6 +728,9 @@ class ServiceController extends Controller
 
     public function changeGrou2p(Request $request, int $id, string $groupName)
     {
+        if (!$this->canManageService($request->user())) {
+            return abort(401);
+        }
         $service = ServicesService::with('users_group')->findOrFail($id);
         $cleanGroupName = trim($groupName);
 
@@ -786,7 +801,7 @@ class ServiceController extends Controller
 
     public function changeGroup(Request $request, HistoryServicehistory $history, int $id, string $groupName)
     {
-        if (!$this->canEndService($request->user())) {
+        if (!$this->canManageService($request->user())) {
             abort(403);
         }
         $service = ServicesService::with('users_group')->findOrFail($id);

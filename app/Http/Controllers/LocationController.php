@@ -11,6 +11,15 @@ use Illuminate\Support\Facades\Schema;
 
 class LocationController extends Controller
 {
+    private function canManageLocation($user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return (bool) ($user->is_service ?? false)
+            || (bool) ($user->is_superuser ?? false);
+    }
     public function index(string $operator = 'All')
     {
         $query = LocationsLocation::query()
@@ -68,8 +77,7 @@ class LocationController extends Controller
 
     public function edit(Request $request, int $id)
     {
-        $user = Auth::user();
-        if (!$user->is_service) {
+        if (!$this->canManageLocation($request->user())) {
             return abort(401);
         }
         $location = LocationsLocation::findOrFail($id);
@@ -85,8 +93,7 @@ class LocationController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $user = Auth::user();
-        if (!$user->is_service) {
+        if (!$this->canManageLocation($request->user())) {
             return abort(401);
         }
 

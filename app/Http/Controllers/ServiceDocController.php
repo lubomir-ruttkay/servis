@@ -20,8 +20,21 @@ class ServiceDocController extends Controller
         'p1a', 'p2a', 'p3a', 'p4a', 'p5a', 'p6a', 'p7a', 'p8a',
     ];
 
+    private function canManageService($user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return (bool) ($user->is_service ?? false)
+            || (bool) ($user->is_superuser ?? false);
+    }
+
     public function create(Request $request, int $id)
     {
+        if (!$this->canManageService($request->user())) {
+            return abort(401);
+        }
         $service = ServicesService::with([
             'locations_location',
             'devices_device',
@@ -51,6 +64,9 @@ class ServiceDocController extends Controller
 
     public function store(Request $request, int $id)
     {
+        if (!$this->canManageService($request->user())) {
+            return abort(401);
+        }
         $service = ServicesService::with('locations_location')->findOrFail($id);
 
         $rules = [
